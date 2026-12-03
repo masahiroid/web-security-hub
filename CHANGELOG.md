@@ -5,6 +5,7 @@
 ## 6.2.2
 
 - Security checks report clearer errors for malformed input: a scenario login whose selector, username or password is not text is rejected with a message, and unexpected responses from a local ZAP instance (non-object replies, non-text request headers, a non-text base URL setting) are ignored or replaced by defaults instead of causing later failures.
+- Update cross-spawn, glob, minimatch and ws to versions with published security fixes.
 
 ## 6.2.1
 
