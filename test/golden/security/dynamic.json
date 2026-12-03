@@ -1,0 +1,586 @@
+{
+  "passive": {
+    "mode": "passive",
+    "targetUrl": "<origin>/",
+    "pages": [
+      {
+        "url": "<origin>/",
+        "status": 200,
+        "title": "Home"
+      },
+      {
+        "url": "<origin>/login",
+        "status": 200,
+        "title": "Login"
+      },
+      {
+        "url": "<origin>/about",
+        "status": 200,
+        "title": "About"
+      },
+      {
+        "url": "<origin>/missing",
+        "status": 404,
+        "title": "Missing"
+      }
+    ],
+    "requests": [
+      {
+        "method": "GET",
+        "url": "<origin>/",
+        "resourceType": "document"
+      },
+      {
+        "method": "GET",
+        "url": "<origin>/login",
+        "resourceType": "document"
+      },
+      {
+        "method": "GET",
+        "url": "<origin>/about",
+        "resourceType": "document"
+      },
+      {
+        "method": "GET",
+        "url": "<origin>/missing",
+        "resourceType": "document"
+      }
+    ],
+    "findings": [
+      {
+        "id": "DAST-HEADER-CONTENT-SECURITY-POLICY",
+        "title": "CSP 未設定",
+        "severity": "high",
+        "owasp": {
+          "id": "A05",
+          "name": "Security Misconfiguration",
+          "url": "https://owasp.org/Top10/A05_2021-Security_Misconfiguration/"
+        },
+        "location": "<origin>/",
+        "evidence": "Content-Security-Policy ヘッダーがありません。",
+        "remediation": "用途に合わせた厳格な Content-Security-Policy を設定してください。"
+      },
+      {
+        "id": "DAST-HEADER-STRICT-TRANSPORT-SECURITY",
+        "title": "HSTS 未設定",
+        "severity": "medium",
+        "owasp": {
+          "id": "A02",
+          "name": "Cryptographic Failures",
+          "url": "https://owasp.org/Top10/A02_2021-Cryptographic_Failures/"
+        },
+        "location": "<origin>/",
+        "evidence": "Strict-Transport-Security ヘッダーがありません。",
+        "remediation": "HTTPS 運用時は HSTS を設定してください。"
+      },
+      {
+        "id": "DAST-HEADER-X-CONTENT-TYPE-OPTIONS",
+        "title": "MIME sniffing 防止未設定",
+        "severity": "low",
+        "owasp": {
+          "id": "A05",
+          "name": "Security Misconfiguration",
+          "url": "https://owasp.org/Top10/A05_2021-Security_Misconfiguration/"
+        },
+        "location": "<origin>/",
+        "evidence": "X-Content-Type-Options ヘッダーがありません。",
+        "remediation": "X-Content-Type-Options: nosniff を返してください。"
+      },
+      {
+        "id": "DAST-HEADER-REFERRER-POLICY",
+        "title": "Referrer-Policy 未設定",
+        "severity": "low",
+        "owasp": {
+          "id": "A05",
+          "name": "Security Misconfiguration",
+          "url": "https://owasp.org/Top10/A05_2021-Security_Misconfiguration/"
+        },
+        "location": "<origin>/",
+        "evidence": "Referrer-Policy ヘッダーがありません。",
+        "remediation": "Referrer-Policy を明示してください。"
+      },
+      {
+        "id": "DAST-HEADER-PERMISSIONS-POLICY",
+        "title": "Permissions-Policy 未設定",
+        "severity": "low",
+        "owasp": {
+          "id": "A05",
+          "name": "Security Misconfiguration",
+          "url": "https://owasp.org/Top10/A05_2021-Security_Misconfiguration/"
+        },
+        "location": "<origin>/",
+        "evidence": "Permissions-Policy ヘッダーがありません。",
+        "remediation": "不要なブラウザー機能を Permissions-Policy で無効化してください。"
+      },
+      {
+        "id": "DAST-HTTP",
+        "title": "HTTPS を使用していません",
+        "severity": "high",
+        "owasp": {
+          "id": "A02",
+          "name": "Cryptographic Failures",
+          "url": "https://owasp.org/Top10/A02_2021-Cryptographic_Failures/"
+        },
+        "location": "<origin>/",
+        "evidence": "HTTP で応答しました。",
+        "remediation": "HTTPS へ移行し、HTTP は HTTPS にリダイレクトしてください。"
+      },
+      {
+        "id": "DAST-MIXED-CONTENT",
+        "title": "Mixed Content",
+        "severity": "medium",
+        "owasp": {
+          "id": "A02",
+          "name": "Cryptographic Failures",
+          "url": "https://owasp.org/Top10/A02_2021-Cryptographic_Failures/"
+        },
+        "location": "<origin>/",
+        "evidence": "1 件の HTTP リソースを検出しました。",
+        "remediation": "すべてのサブリソースを HTTPS にしてください。"
+      },
+      {
+        "id": "DAST-INLINE-SCRIPT",
+        "title": "インラインイベントハンドラー",
+        "severity": "info",
+        "owasp": {
+          "id": "A03",
+          "name": "Injection",
+          "url": "https://owasp.org/Top10/A03_2021-Injection/"
+        },
+        "location": "<origin>/",
+        "evidence": "1 個のインラインイベント属性を検出しました。",
+        "remediation": "CSP 導入時は外部スクリプトへ移行し、入力を安全に扱ってください。"
+      },
+      {
+        "id": "DAST-HEADER-CONTENT-SECURITY-POLICY",
+        "title": "CSP 未設定",
+        "severity": "high",
+        "owasp": {
+          "id": "A05",
+          "name": "Security Misconfiguration",
+          "url": "https://owasp.org/Top10/A05_2021-Security_Misconfiguration/"
+        },
+        "location": "<origin>/login",
+        "evidence": "Content-Security-Policy ヘッダーがありません。",
+        "remediation": "用途に合わせた厳格な Content-Security-Policy を設定してください。"
+      },
+      {
+        "id": "DAST-HEADER-STRICT-TRANSPORT-SECURITY",
+        "title": "HSTS 未設定",
+        "severity": "medium",
+        "owasp": {
+          "id": "A02",
+          "name": "Cryptographic Failures",
+          "url": "https://owasp.org/Top10/A02_2021-Cryptographic_Failures/"
+        },
+        "location": "<origin>/login",
+        "evidence": "Strict-Transport-Security ヘッダーがありません。",
+        "remediation": "HTTPS 運用時は HSTS を設定してください。"
+      },
+      {
+        "id": "DAST-HEADER-X-CONTENT-TYPE-OPTIONS",
+        "title": "MIME sniffing 防止未設定",
+        "severity": "low",
+        "owasp": {
+          "id": "A05",
+          "name": "Security Misconfiguration",
+          "url": "https://owasp.org/Top10/A05_2021-Security_Misconfiguration/"
+        },
+        "location": "<origin>/login",
+        "evidence": "X-Content-Type-Options ヘッダーがありません。",
+        "remediation": "X-Content-Type-Options: nosniff を返してください。"
+      },
+      {
+        "id": "DAST-HEADER-REFERRER-POLICY",
+        "title": "Referrer-Policy 未設定",
+        "severity": "low",
+        "owasp": {
+          "id": "A05",
+          "name": "Security Misconfiguration",
+          "url": "https://owasp.org/Top10/A05_2021-Security_Misconfiguration/"
+        },
+        "location": "<origin>/login",
+        "evidence": "Referrer-Policy ヘッダーがありません。",
+        "remediation": "Referrer-Policy を明示してください。"
+      },
+      {
+        "id": "DAST-HEADER-PERMISSIONS-POLICY",
+        "title": "Permissions-Policy 未設定",
+        "severity": "low",
+        "owasp": {
+          "id": "A05",
+          "name": "Security Misconfiguration",
+          "url": "https://owasp.org/Top10/A05_2021-Security_Misconfiguration/"
+        },
+        "location": "<origin>/login",
+        "evidence": "Permissions-Policy ヘッダーがありません。",
+        "remediation": "不要なブラウザー機能を Permissions-Policy で無効化してください。"
+      },
+      {
+        "id": "DAST-HTTP",
+        "title": "HTTPS を使用していません",
+        "severity": "high",
+        "owasp": {
+          "id": "A02",
+          "name": "Cryptographic Failures",
+          "url": "https://owasp.org/Top10/A02_2021-Cryptographic_Failures/"
+        },
+        "location": "<origin>/login",
+        "evidence": "HTTP で応答しました。",
+        "remediation": "HTTPS へ移行し、HTTP は HTTPS にリダイレクトしてください。"
+      },
+      {
+        "id": "DAST-PASSWORD-GET",
+        "title": "パスワードフォームが GET を使用",
+        "severity": "high",
+        "owasp": {
+          "id": "A07",
+          "name": "Identification and Authentication Failures",
+          "url": "https://owasp.org/Top10/A07_2021-Identification_and_Authentication_Failures/"
+        },
+        "location": "<origin>/session",
+        "evidence": "password input を含む form の method が GET です。",
+        "remediation": "認証情報を URL に載せず POST を使用してください。"
+      },
+      {
+        "id": "DAST-CSRF-INDICATOR",
+        "title": "認証フォームの CSRF 対策を確認してください",
+        "severity": "low",
+        "owasp": {
+          "id": "A01",
+          "name": "Broken Access Control",
+          "url": "https://owasp.org/Top10/A01_2021-Broken_Access_Control/"
+        },
+        "location": "<origin>/session",
+        "evidence": "一般的な CSRF/token hidden input を検出できませんでした。",
+        "remediation": "サーバー側の CSRF トークン検証を確認してください（これは要手動確認です）。"
+      },
+      {
+        "id": "DAST-HEADER-CONTENT-SECURITY-POLICY",
+        "title": "CSP 未設定",
+        "severity": "high",
+        "owasp": {
+          "id": "A05",
+          "name": "Security Misconfiguration",
+          "url": "https://owasp.org/Top10/A05_2021-Security_Misconfiguration/"
+        },
+        "location": "<origin>/about",
+        "evidence": "Content-Security-Policy ヘッダーがありません。",
+        "remediation": "用途に合わせた厳格な Content-Security-Policy を設定してください。"
+      },
+      {
+        "id": "DAST-HEADER-STRICT-TRANSPORT-SECURITY",
+        "title": "HSTS 未設定",
+        "severity": "medium",
+        "owasp": {
+          "id": "A02",
+          "name": "Cryptographic Failures",
+          "url": "https://owasp.org/Top10/A02_2021-Cryptographic_Failures/"
+        },
+        "location": "<origin>/about",
+        "evidence": "Strict-Transport-Security ヘッダーがありません。",
+        "remediation": "HTTPS 運用時は HSTS を設定してください。"
+      },
+      {
+        "id": "DAST-HEADER-X-CONTENT-TYPE-OPTIONS",
+        "title": "MIME sniffing 防止未設定",
+        "severity": "low",
+        "owasp": {
+          "id": "A05",
+          "name": "Security Misconfiguration",
+          "url": "https://owasp.org/Top10/A05_2021-Security_Misconfiguration/"
+        },
+        "location": "<origin>/about",
+        "evidence": "X-Content-Type-Options ヘッダーがありません。",
+        "remediation": "X-Content-Type-Options: nosniff を返してください。"
+      },
+      {
+        "id": "DAST-HEADER-REFERRER-POLICY",
+        "title": "Referrer-Policy 未設定",
+        "severity": "low",
+        "owasp": {
+          "id": "A05",
+          "name": "Security Misconfiguration",
+          "url": "https://owasp.org/Top10/A05_2021-Security_Misconfiguration/"
+        },
+        "location": "<origin>/about",
+        "evidence": "Referrer-Policy ヘッダーがありません。",
+        "remediation": "Referrer-Policy を明示してください。"
+      },
+      {
+        "id": "DAST-HEADER-PERMISSIONS-POLICY",
+        "title": "Permissions-Policy 未設定",
+        "severity": "low",
+        "owasp": {
+          "id": "A05",
+          "name": "Security Misconfiguration",
+          "url": "https://owasp.org/Top10/A05_2021-Security_Misconfiguration/"
+        },
+        "location": "<origin>/about",
+        "evidence": "Permissions-Policy ヘッダーがありません。",
+        "remediation": "不要なブラウザー機能を Permissions-Policy で無効化してください。"
+      },
+      {
+        "id": "DAST-HTTP",
+        "title": "HTTPS を使用していません",
+        "severity": "high",
+        "owasp": {
+          "id": "A02",
+          "name": "Cryptographic Failures",
+          "url": "https://owasp.org/Top10/A02_2021-Cryptographic_Failures/"
+        },
+        "location": "<origin>/about",
+        "evidence": "HTTP で応答しました。",
+        "remediation": "HTTPS へ移行し、HTTP は HTTPS にリダイレクトしてください。"
+      },
+      {
+        "id": "DAST-HEADER-CONTENT-SECURITY-POLICY",
+        "title": "CSP 未設定",
+        "severity": "high",
+        "owasp": {
+          "id": "A05",
+          "name": "Security Misconfiguration",
+          "url": "https://owasp.org/Top10/A05_2021-Security_Misconfiguration/"
+        },
+        "location": "<origin>/missing",
+        "evidence": "Content-Security-Policy ヘッダーがありません。",
+        "remediation": "用途に合わせた厳格な Content-Security-Policy を設定してください。"
+      },
+      {
+        "id": "DAST-HEADER-STRICT-TRANSPORT-SECURITY",
+        "title": "HSTS 未設定",
+        "severity": "medium",
+        "owasp": {
+          "id": "A02",
+          "name": "Cryptographic Failures",
+          "url": "https://owasp.org/Top10/A02_2021-Cryptographic_Failures/"
+        },
+        "location": "<origin>/missing",
+        "evidence": "Strict-Transport-Security ヘッダーがありません。",
+        "remediation": "HTTPS 運用時は HSTS を設定してください。"
+      },
+      {
+        "id": "DAST-HEADER-X-CONTENT-TYPE-OPTIONS",
+        "title": "MIME sniffing 防止未設定",
+        "severity": "low",
+        "owasp": {
+          "id": "A05",
+          "name": "Security Misconfiguration",
+          "url": "https://owasp.org/Top10/A05_2021-Security_Misconfiguration/"
+        },
+        "location": "<origin>/missing",
+        "evidence": "X-Content-Type-Options ヘッダーがありません。",
+        "remediation": "X-Content-Type-Options: nosniff を返してください。"
+      },
+      {
+        "id": "DAST-HEADER-X-FRAME-OPTIONS",
+        "title": "クリックジャッキング対策未設定",
+        "severity": "medium",
+        "owasp": {
+          "id": "A05",
+          "name": "Security Misconfiguration",
+          "url": "https://owasp.org/Top10/A05_2021-Security_Misconfiguration/"
+        },
+        "location": "<origin>/missing",
+        "evidence": "X-Frame-Options ヘッダーがありません。",
+        "remediation": "frame-ancestors CSP または X-Frame-Options を設定してください。"
+      },
+      {
+        "id": "DAST-HEADER-REFERRER-POLICY",
+        "title": "Referrer-Policy 未設定",
+        "severity": "low",
+        "owasp": {
+          "id": "A05",
+          "name": "Security Misconfiguration",
+          "url": "https://owasp.org/Top10/A05_2021-Security_Misconfiguration/"
+        },
+        "location": "<origin>/missing",
+        "evidence": "Referrer-Policy ヘッダーがありません。",
+        "remediation": "Referrer-Policy を明示してください。"
+      },
+      {
+        "id": "DAST-HEADER-PERMISSIONS-POLICY",
+        "title": "Permissions-Policy 未設定",
+        "severity": "low",
+        "owasp": {
+          "id": "A05",
+          "name": "Security Misconfiguration",
+          "url": "https://owasp.org/Top10/A05_2021-Security_Misconfiguration/"
+        },
+        "location": "<origin>/missing",
+        "evidence": "Permissions-Policy ヘッダーがありません。",
+        "remediation": "不要なブラウザー機能を Permissions-Policy で無効化してください。"
+      },
+      {
+        "id": "DAST-HTTP",
+        "title": "HTTPS を使用していません",
+        "severity": "high",
+        "owasp": {
+          "id": "A02",
+          "name": "Cryptographic Failures",
+          "url": "https://owasp.org/Top10/A02_2021-Cryptographic_Failures/"
+        },
+        "location": "<origin>/missing",
+        "evidence": "HTTP で応答しました。",
+        "remediation": "HTTPS へ移行し、HTTP は HTTPS にリダイレクトしてください。"
+      }
+    ],
+    "summary": {
+      "critical": 0,
+      "high": 9,
+      "medium": 6,
+      "low": 13,
+      "info": 1
+    }
+  },
+  "active": {
+    "mode": "safe-active",
+    "targetUrl": "<origin>/login",
+    "pages": [
+      {
+        "url": "<origin>/login",
+        "status": 200,
+        "title": "Login"
+      }
+    ],
+    "requests": [
+      {
+        "method": "GET",
+        "url": "<origin>/login",
+        "resourceType": "document"
+      }
+    ],
+    "findings": [
+      {
+        "id": "DAST-HEADER-CONTENT-SECURITY-POLICY",
+        "title": "CSP 未設定",
+        "severity": "high",
+        "owasp": {
+          "id": "A05",
+          "name": "Security Misconfiguration",
+          "url": "https://owasp.org/Top10/A05_2021-Security_Misconfiguration/"
+        },
+        "location": "<origin>/login",
+        "evidence": "Content-Security-Policy ヘッダーがありません。",
+        "remediation": "用途に合わせた厳格な Content-Security-Policy を設定してください。"
+      },
+      {
+        "id": "DAST-HEADER-STRICT-TRANSPORT-SECURITY",
+        "title": "HSTS 未設定",
+        "severity": "medium",
+        "owasp": {
+          "id": "A02",
+          "name": "Cryptographic Failures",
+          "url": "https://owasp.org/Top10/A02_2021-Cryptographic_Failures/"
+        },
+        "location": "<origin>/login",
+        "evidence": "Strict-Transport-Security ヘッダーがありません。",
+        "remediation": "HTTPS 運用時は HSTS を設定してください。"
+      },
+      {
+        "id": "DAST-HEADER-X-CONTENT-TYPE-OPTIONS",
+        "title": "MIME sniffing 防止未設定",
+        "severity": "low",
+        "owasp": {
+          "id": "A05",
+          "name": "Security Misconfiguration",
+          "url": "https://owasp.org/Top10/A05_2021-Security_Misconfiguration/"
+        },
+        "location": "<origin>/login",
+        "evidence": "X-Content-Type-Options ヘッダーがありません。",
+        "remediation": "X-Content-Type-Options: nosniff を返してください。"
+      },
+      {
+        "id": "DAST-HEADER-REFERRER-POLICY",
+        "title": "Referrer-Policy 未設定",
+        "severity": "low",
+        "owasp": {
+          "id": "A05",
+          "name": "Security Misconfiguration",
+          "url": "https://owasp.org/Top10/A05_2021-Security_Misconfiguration/"
+        },
+        "location": "<origin>/login",
+        "evidence": "Referrer-Policy ヘッダーがありません。",
+        "remediation": "Referrer-Policy を明示してください。"
+      },
+      {
+        "id": "DAST-HEADER-PERMISSIONS-POLICY",
+        "title": "Permissions-Policy 未設定",
+        "severity": "low",
+        "owasp": {
+          "id": "A05",
+          "name": "Security Misconfiguration",
+          "url": "https://owasp.org/Top10/A05_2021-Security_Misconfiguration/"
+        },
+        "location": "<origin>/login",
+        "evidence": "Permissions-Policy ヘッダーがありません。",
+        "remediation": "不要なブラウザー機能を Permissions-Policy で無効化してください。"
+      },
+      {
+        "id": "DAST-HTTP",
+        "title": "HTTPS を使用していません",
+        "severity": "high",
+        "owasp": {
+          "id": "A02",
+          "name": "Cryptographic Failures",
+          "url": "https://owasp.org/Top10/A02_2021-Cryptographic_Failures/"
+        },
+        "location": "<origin>/login",
+        "evidence": "HTTP で応答しました。",
+        "remediation": "HTTPS へ移行し、HTTP は HTTPS にリダイレクトしてください。"
+      },
+      {
+        "id": "DAST-PASSWORD-GET",
+        "title": "パスワードフォームが GET を使用",
+        "severity": "high",
+        "owasp": {
+          "id": "A07",
+          "name": "Identification and Authentication Failures",
+          "url": "https://owasp.org/Top10/A07_2021-Identification_and_Authentication_Failures/"
+        },
+        "location": "<origin>/session",
+        "evidence": "password input を含む form の method が GET です。",
+        "remediation": "認証情報を URL に載せず POST を使用してください。"
+      },
+      {
+        "id": "DAST-CSRF-INDICATOR",
+        "title": "認証フォームの CSRF 対策を確認してください",
+        "severity": "low",
+        "owasp": {
+          "id": "A01",
+          "name": "Broken Access Control",
+          "url": "https://owasp.org/Top10/A01_2021-Broken_Access_Control/"
+        },
+        "location": "<origin>/session",
+        "evidence": "一般的な CSRF/token hidden input を検出できませんでした。",
+        "remediation": "サーバー側の CSRF トークン検証を確認してください（これは要手動確認です）。"
+      },
+      {
+        "id": "DAST-ACTIVE-NOTICE",
+        "title": "安全モードのアクティブ検査",
+        "severity": "info",
+        "owasp": {
+          "id": "A03",
+          "name": "Injection",
+          "url": "https://owasp.org/Top10/A03_2021-Injection/"
+        },
+        "location": "<origin>/login",
+        "evidence": "2 個のフォームを発見。安全のため送信・認証回避・負荷試験は実行していません。",
+        "remediation": "本番以外の許可済み環境で、必要に応じて専用の侵入テストを実施してください。"
+      }
+    ],
+    "summary": {
+      "critical": 0,
+      "high": 3,
+      "medium": 1,
+      "low": 4,
+      "info": 1
+    }
+  },
+  "progress": [
+    "巡回中 (1/10): <origin>/",
+    "巡回中 (2/10): <origin>/login",
+    "巡回中 (3/10): <origin>/about",
+    "巡回中 (4/10): <origin>/missing"
+  ]
+}

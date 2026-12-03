@@ -1,0 +1,211 @@
+{
+  "owasp": {
+    "UNMAPPED": {
+      "name": "OWASP 分類は要確認",
+      "url": "https://owasp.org/Top10/"
+    },
+    "A01": {
+      "name": "Broken Access Control",
+      "url": "https://owasp.org/Top10/A01_2021-Broken_Access_Control/"
+    },
+    "A02": {
+      "name": "Cryptographic Failures",
+      "url": "https://owasp.org/Top10/A02_2021-Cryptographic_Failures/"
+    },
+    "A03": {
+      "name": "Injection",
+      "url": "https://owasp.org/Top10/A03_2021-Injection/"
+    },
+    "A05": {
+      "name": "Security Misconfiguration",
+      "url": "https://owasp.org/Top10/A05_2021-Security_Misconfiguration/"
+    },
+    "A06": {
+      "name": "Vulnerable and Outdated Components",
+      "url": "https://owasp.org/Top10/A06_2021-Vulnerable_and_Outdated_Components/"
+    },
+    "A07": {
+      "name": "Identification and Authentication Failures",
+      "url": "https://owasp.org/Top10/A07_2021-Identification_and_Authentication_Failures/"
+    },
+    "A09": {
+      "name": "Security Logging and Monitoring Failures",
+      "url": "https://owasp.org/Top10/A09_2021-Security_Logging_and_Monitoring_Failures/"
+    }
+  },
+  "finding": {
+    "id": "X",
+    "title": "t",
+    "severity": "low",
+    "owasp": {
+      "id": "A03",
+      "name": "Injection",
+      "url": "https://owasp.org/Top10/A03_2021-Injection/"
+    },
+    "location": "l",
+    "evidence": "e",
+    "remediation": "r",
+    "extra": 1
+  },
+  "unknownOwasp": {
+    "id": "Y",
+    "owasp": {
+      "id": "A99"
+    }
+  },
+  "findings": [
+    {
+      "id": "ZAP-10021",
+      "title": "X-Content-Type-Options Header Missing",
+      "severity": "low",
+      "owasp": {
+        "id": "UNMAPPED",
+        "name": "OWASP 分類は要確認",
+        "url": "https://owasp.org/Top10/"
+      },
+      "location": "http://t.test/a#frag",
+      "evidence": "desc ev other",
+      "remediation": "fix",
+      "source": "ZAP",
+      "confidence": "Medium",
+      "cweId": "693",
+      "wascId": "15",
+      "reference": "ref"
+    },
+    {
+      "id": "ZAP-ALERT",
+      "title": "ZAP Alert",
+      "severity": "high",
+      "owasp": {
+        "id": "UNMAPPED",
+        "name": "OWASP 分類は要確認",
+        "url": "https://owasp.org/Top10/"
+      },
+      "location": "http://t.test/b",
+      "evidence": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "remediation": "ZAP の Alert 詳細と検出根拠を確認してください。",
+      "source": "ZAP",
+      "confidence": "",
+      "cweId": "",
+      "wascId": "",
+      "reference": ""
+    },
+    {
+      "id": "ZAP-1",
+      "title": "ZAP Alert",
+      "severity": "medium",
+      "owasp": {
+        "id": "UNMAPPED",
+        "name": "OWASP 分類は要確認",
+        "url": "https://owasp.org/Top10/"
+      },
+      "location": "",
+      "evidence": "",
+      "remediation": "ZAP の Alert 詳細と検出根拠を確認してください。",
+      "source": "ZAP",
+      "confidence": "",
+      "cweId": "",
+      "wascId": "",
+      "reference": ""
+    },
+    {
+      "id": "ZAP-2",
+      "title": "ZAP Alert",
+      "severity": "info",
+      "owasp": {
+        "id": "UNMAPPED",
+        "name": "OWASP 分類は要確認",
+        "url": "https://owasp.org/Top10/"
+      },
+      "location": "not a url",
+      "evidence": "",
+      "remediation": "ZAP の Alert 詳細と検出根拠を確認してください。",
+      "source": "ZAP",
+      "confidence": "",
+      "cweId": "",
+      "wascId": "",
+      "reference": ""
+    }
+  ],
+  "mapped": [
+    {
+      "id": "ZAP-10021",
+      "title": "X-Content-Type-Options Header Missing",
+      "severity": "low",
+      "owasp": {
+        "id": "UNMAPPED",
+        "name": "OWASP 分類は要確認",
+        "url": "https://owasp.org/Top10/"
+      },
+      "location": "http://t.test/a#frag",
+      "evidence": "desc ev other",
+      "remediation": "fix",
+      "source": "ZAP",
+      "confidence": "Medium",
+      "cweId": "693",
+      "wascId": "15",
+      "reference": "ref",
+      "testCaseIds": [
+        "case-1",
+        "case-2"
+      ]
+    },
+    {
+      "id": "ZAP-ALERT",
+      "title": "ZAP Alert",
+      "severity": "high",
+      "owasp": {
+        "id": "UNMAPPED",
+        "name": "OWASP 分類は要確認",
+        "url": "https://owasp.org/Top10/"
+      },
+      "location": "http://t.test/b",
+      "evidence": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "remediation": "ZAP の Alert 詳細と検出根拠を確認してください。",
+      "source": "ZAP",
+      "confidence": "",
+      "cweId": "",
+      "wascId": "",
+      "reference": "",
+      "testCaseIds": []
+    },
+    {
+      "id": "ZAP-1",
+      "title": "ZAP Alert",
+      "severity": "medium",
+      "owasp": {
+        "id": "UNMAPPED",
+        "name": "OWASP 分類は要確認",
+        "url": "https://owasp.org/Top10/"
+      },
+      "location": "",
+      "evidence": "",
+      "remediation": "ZAP の Alert 詳細と検出根拠を確認してください。",
+      "source": "ZAP",
+      "confidence": "",
+      "cweId": "",
+      "wascId": "",
+      "reference": "",
+      "testCaseIds": []
+    },
+    {
+      "id": "ZAP-2",
+      "title": "ZAP Alert",
+      "severity": "info",
+      "owasp": {
+        "id": "UNMAPPED",
+        "name": "OWASP 分類は要確認",
+        "url": "https://owasp.org/Top10/"
+      },
+      "location": "not a url",
+      "evidence": "",
+      "remediation": "ZAP の Alert 詳細と検出根拠を確認してください。",
+      "source": "ZAP",
+      "confidence": "",
+      "cweId": "",
+      "wascId": "",
+      "reference": "",
+      "testCaseIds": []
+    }
+  ]
+}
