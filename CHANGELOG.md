@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 6.2.2
+
+- Security checks report clearer errors for malformed input: a scenario login whose selector, username or password is not text is rejected with a message, and unexpected responses from a local ZAP instance (non-object replies, non-text request headers, a non-text base URL setting) are ignored or replaced by defaults instead of causing later failures.
+- Update cross-spawn, glob, minimatch and ws, and the desktop app's cookie and URL libraries, to versions with published security fixes.
+
 ## 6.2.1
 
 - Update the source-only iOS automation driver and WebdriverIO (10.2.0). The driver no longer bundles copies of shell-quote (critical command-injection advisory GHSA-pqg4-j6r4-53mv), follow-redirects, qs and body-parser affected by published advisories. Desktop installers do not include these tools.
