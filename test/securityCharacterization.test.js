@@ -23,7 +23,9 @@ test.after(() => fs.rmSync(temporary, { recursive: true, force: true }));
 
 function checkGolden(name, actual) {
   const file = path.join(GOLDEN_DIR, `${name}.json`);
-  const serialized = JSON.stringify(actual, null, 2) + '\n';
+  let serialized = JSON.stringify(actual, null, 2) + '\n';
+  // Reports use the platform separator for source locations; compare them in POSIX form.
+  if (process.platform === 'win32') serialized = serialized.replace(/([\w.-])(?:\\\\)+(?=[\w.-]+\.(?:js|yml)\b)/g, '$1/');
   if (process.env.UPDATE_GOLDEN === '1') {
     fs.mkdirSync(GOLDEN_DIR, { recursive: true });
     fs.writeFileSync(file, serialized, 'utf8');
