@@ -59,10 +59,12 @@ async function download(asset: Artifact, file: string, signal: AbortSignal): Pro
     if (total !== asset.bytes || hash.digest('hex') !== asset.sha256) throw Error('Runtime checksum mismatch');
   } finally { await reader.cancel().catch(() => {}); await handle.close(); }
 }
+/** Windows ships bsdtar, which reads zip archives and exits non-zero on any extraction error. */
+const WINDOWS_TAR = ['System32', 'tar.exe'] as const;
+function windowsTar(): string { return join(process.env.SystemRoot ?? 'C:\\Windows', ...WINDOWS_TAR); }
 async function extract(archive: string, destination: string, signal: AbortSignal): Promise<void> {
   if (archive.endsWith('.tar.gz')) await execute('tar', ['-xzf', archive, '-C', destination], { signal, timeout: ZAP.downloadMs });
-  else if (process.platform === 'win32') await execute('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', 'Expand-Archive -LiteralPath $env:WSH_RUNTIME_ARCHIVE -DestinationPath $env:WSH_RUNTIME_STAGE -Force'],
-    { signal, timeout: ZAP.downloadMs, windowsHide: true, env: { ...process.env, WSH_RUNTIME_ARCHIVE: archive, WSH_RUNTIME_STAGE: destination } });
+  else if (process.platform === 'win32') await execute(windowsTar(), ['-xf', archive, '-C', destination], { signal, timeout: ZAP.downloadMs, windowsHide: true });
   else await execute('unzip', ['-q', archive, '-d', destination], { signal, timeout: ZAP.downloadMs });
 }
 async function locateJava(root: string): Promise<string> {
