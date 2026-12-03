@@ -57,7 +57,8 @@ async function main() {
     fs.unlinkSync(archive); throw new Error('Node checksum mismatch; archive removed. Retry the download.');
   }
   if (!fs.existsSync(path.join(cache,basename))) {
-    if (process.platform === 'win32') run('powershell.exe',['-NoProfile','-Command','Expand-Archive -LiteralPath $env:WSH_ARCHIVE -DestinationPath $env:WSH_CACHE -Force'], {env:{...process.env,WSH_ARCHIVE:archive,WSH_CACHE:cache}});
+    // Windows bsdtar reads zip archives and exits non-zero on any extraction error.
+    if (process.platform === 'win32') run(path.join(process.env.SystemRoot || 'C:\\Windows','System32','tar.exe'),['-xf',archive,'-C',cache]);
     else run('tar',['-xzf',archive,'-C',cache]);
   }
   const node = path.join(cache,basename,process.platform === 'win32' ? 'node.exe' : 'bin/node');

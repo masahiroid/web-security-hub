@@ -1,0 +1,216 @@
+{
+  "progress": [
+    "解析中: config.yml",
+    "解析中: src/app.js"
+  ],
+  "filesScanned": 2,
+  "summary": {
+    "critical": 0,
+    "high": 1,
+    "medium": 0,
+    "low": 0,
+    "info": 0
+  },
+  "findings": [
+    {
+      "id": "SAST-DANGEROUS-EVAL",
+      "title": "動的コード実行",
+      "severity": "high",
+      "owasp": {
+        "id": "A03",
+        "name": "Injection",
+        "url": "https://owasp.org/Top10/A03_2021-Injection/"
+      },
+      "location": "src/app.js:2",
+      "evidence": "eval / Function は入力由来のコード実行につながります。",
+      "remediation": "動的実行を除去し、許可リストまたは安全なパーサーを使用してください。",
+      "ruleId": "SAST-DANGEROUS-EVAL",
+      "findingInstanceId": "sast-7937091888a0ab118d25946a58e322bf62384ddbb7ce64a1ae0c936f926788c0",
+      "sourceDigest": "411250755dec71f167a6283c257458ecdfedd2893c61a6e45b9da7feb923cac9",
+      "relativePath": "src/app.js",
+      "sourceSpan": {
+        "startOffset": 84,
+        "endOffset": 89,
+        "startLine": 2,
+        "endLine": 2,
+        "startColumn": 30,
+        "endColumn": 35,
+        "encoding": "utf16"
+      },
+      "routeMapping": {
+        "schemaVersion": 1,
+        "analysis": "file-local-express",
+        "status": "mapped",
+        "reason": "unique_static_route",
+        "executable": false,
+        "routes": [
+          {
+            "method": "POST",
+            "path": "/calc",
+            "registrationLine": 2,
+            "mountLines": [],
+            "handlerLines": [
+              2
+            ],
+            "middlewareLines": [],
+            "parameterized": false
+          }
+        ]
+      }
+    }
+  ],
+  "markdown": "# Web Security Hub — Static Analysis Report\n\n- Run: `sast-20260101000000`\n- Generated: 2026-01-01T00:00:00.000Z\n- Source directory: `<src> & \"q\"`\n- Files scanned: 2\n- Findings: 1\n\n## Summary\n\n| Severity | Count |\n|---|---:|\n| critical | 0 |\n| high | 1 |\n| medium | 0 |\n| low | 0 |\n| info | 0 |\n\n## Findings\n\n### HIGH — 動的コード実行\n\n- Rule: `SAST-DANGEROUS-EVAL`\n- OWASP: A03 — Injection\n- Location: `src/app.js:2`\n- Evidence: eval / Function は入力由来のコード実行につながります。\n- Remediation: 動的実行を除去し、許可リストまたは安全なパーサーを使用してください。\n\n- Finding instance: `sast-7937091888a0ab118d25946a58e322bf62384ddbb7ce64a1ae0c936f926788c0`\n- Source SHA-256: `411250755dec71f167a6283c257458ecdfedd2893c61a6e45b9da7feb923cac9`\n- Span: 2:30–2:35 (UTF-16, end exclusive)\n- Static mapping: mapped / unique_static_route\n- Candidate route: `POST /calc` (registration line 2)\n- File-local static attribution only; no execution authorization or runtime reachability evidence.\n",
+  "html": "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>Static Analysis Report sast-20260101000000</title><style>body{font-family:system-ui,sans-serif;line-height:1.5;color:#1b2a2e;margin:2rem;max-width:1200px}code{font-family:ui-monospace,monospace;word-break:break-all}.meta{color:#57676b}.severity{display:inline-block;background:#68777d;color:#fff;border-radius:99px;padding:.1rem .5rem;font-size:.75rem;font-weight:700;text-transform:uppercase}.severity.critical,.severity.high{background:#b43030}.severity.medium{background:#bd7424}.severity.low{background:#547f9c}table{border-collapse:collapse;width:100%;margin-top:1rem}th,td{border:1px solid #d9d6cb;padding:.65rem;text-align:left;vertical-align:top}th{background:#e1ece8}hr{border:0;border-top:1px solid #d9d6cb;margin:.5rem 0}small{color:#57676b}</style></head><body><h1>Static Analysis Report</h1><p class=\"meta\">Run <code>sast-20260101000000</code> · 2026-01-01T00:00:00.000Z · 2 files scanned · 1 findings</p><p class=\"meta\">Source directory: <code>&lt;src&gt; &amp; &quot;q&quot;</code></p><p><span class=\"severity critical\">critical 0</span> <span class=\"severity high\">high 1</span> <span class=\"severity medium\">medium 0</span> <span class=\"severity low\">low 0</span> <span class=\"severity info\">info 0</span></p><table><thead><tr><th>Severity</th><th>Rule</th><th>OWASP</th><th>Location</th><th>Evidence / remediation</th></tr></thead><tbody><tr><td><span class=\"severity high\">high</span></td><td><code>SAST-DANGEROUS-EVAL</code><br>動的コード実行</td><td>A03<br><small>Injection</small></td><td><code>src/app.js:2</code></td><td>eval / Function は入力由来のコード実行につながります。<hr><strong>Remediation</strong><br>動的実行を除去し、許可リストまたは安全なパーサーを使用してください。<details><summary>One declared route</summary><p>Instance: <code>sast-7937091888a0ab118d25946a58e322bf62384ddbb7ce64a1ae0c936f926788c0</code><br>SHA-256: <code>411250755dec71f167a6283c257458ecdfedd2893c61a6e45b9da7feb923cac9</code><br>Span: 2:30–2:35 (UTF-16, end exclusive)<br>Mapping reason: unique_static_route</p><ul><li><code>POST /calc</code> · registration line 2</li></ul><p>File-local static attribution only. No execution is authorized and runtime reachability is not established.</p></details></td></tr></tbody></table></body></html>",
+  "sarif": {
+    "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+    "version": "2.1.0",
+    "runs": [
+      {
+        "columnKind": "utf16CodeUnits",
+        "tool": {
+          "driver": {
+            "name": "Web Security Hub SAST",
+            "informationUri": "https://github.com/masahiroid/web-security-hub",
+            "rules": [
+              {
+                "id": "SAST-DANGEROUS-EVAL",
+                "name": "動的コード実行",
+                "shortDescription": {
+                  "text": "動的コード実行"
+                },
+                "help": {
+                  "text": "動的実行を除去し、許可リストまたは安全なパーサーを使用してください。"
+                },
+                "properties": {
+                  "owasp": "A03"
+                }
+              }
+            ]
+          }
+        },
+        "results": [
+          {
+            "ruleId": "SAST-DANGEROUS-EVAL",
+            "level": "error",
+            "message": {
+              "text": "eval / Function は入力由来のコード実行につながります。 Remediation: 動的実行を除去し、許可リストまたは安全なパーサーを使用してください。"
+            },
+            "locations": [
+              {
+                "physicalLocation": {
+                  "artifactLocation": {
+                    "uri": "src/app.js"
+                  },
+                  "region": {
+                    "startLine": 2,
+                    "startColumn": 30,
+                    "endLine": 2,
+                    "endColumn": 35
+                  }
+                }
+              }
+            ],
+            "partialFingerprints": {
+              "webSecurityHubInstance/v1": "sast-7937091888a0ab118d25946a58e322bf62384ddbb7ce64a1ae0c936f926788c0"
+            },
+            "properties": {
+              "sourceDigest": "411250755dec71f167a6283c257458ecdfedd2893c61a6e45b9da7feb923cac9",
+              "staticRouteMapping": {
+                "schemaVersion": 1,
+                "analysis": "file-local-express",
+                "status": "mapped",
+                "reason": "unique_static_route",
+                "executable": false,
+                "routes": [
+                  {
+                    "method": "POST",
+                    "path": "/calc",
+                    "registrationLine": 2,
+                    "mountLines": [],
+                    "handlerLines": [
+                      2
+                    ],
+                    "middlewareLines": [],
+                    "parameterized": false
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "emptyMarkdown": "# Web Security Hub — Static Analysis Report\n\n- Run: `sast-20260101000000`\n- Generated: 2026-01-01T00:00:00.000Z\n- Source directory: `<src> & \"q\"`\n- Files scanned: 2\n- Findings: 0\n\n## Summary\n\n| Severity | Count |\n|---|---:|\n| critical | 0 |\n| high | 0 |\n| medium | 0 |\n| low | 0 |\n| info | 0 |\n\n## Findings\n\nNo findings were reported.\n",
+  "emptyHtml": "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>Static Analysis Report sast-20260101000000</title><style>body{font-family:system-ui,sans-serif;line-height:1.5;color:#1b2a2e;margin:2rem;max-width:1200px}code{font-family:ui-monospace,monospace;word-break:break-all}.meta{color:#57676b}.severity{display:inline-block;background:#68777d;color:#fff;border-radius:99px;padding:.1rem .5rem;font-size:.75rem;font-weight:700;text-transform:uppercase}.severity.critical,.severity.high{background:#b43030}.severity.medium{background:#bd7424}.severity.low{background:#547f9c}table{border-collapse:collapse;width:100%;margin-top:1rem}th,td{border:1px solid #d9d6cb;padding:.65rem;text-align:left;vertical-align:top}th{background:#e1ece8}hr{border:0;border-top:1px solid #d9d6cb;margin:.5rem 0}small{color:#57676b}</style></head><body><h1>Static Analysis Report</h1><p class=\"meta\">Run <code>sast-20260101000000</code> · 2026-01-01T00:00:00.000Z · 2 files scanned · 0 findings</p><p class=\"meta\">Source directory: <code>&lt;src&gt; &amp; &quot;q&quot;</code></p><p><span class=\"severity critical\">critical 0</span> <span class=\"severity high\">high 0</span> <span class=\"severity medium\">medium 0</span> <span class=\"severity low\">low 0</span> <span class=\"severity info\">info 0</span></p><p>No findings were reported.</p></body></html>",
+  "oddMarkdown": "# Web Security Hub — Static Analysis Report\n\n- Run: `sast-20260101000000`\n- Generated: 2026-01-01T00:00:00.000Z\n- Source directory: `<src> & \"q\"`\n- Files scanned: 2\n- Findings: 2\n\n## Summary\n\n| Severity | Count |\n|---|---:|\n| critical | 0 |\n| high | 1 |\n| medium | 0 |\n| low | 0 |\n| info | 0 |\n\n## Findings\n\n### MEDIUM — T\n\n- Rule: `R<1>`\n- OWASP: UNMAPPED — \n- Location: `a/b.js`\n- Evidence: e\n- Remediation: r\n\n### LOW — T\n\n- Rule: `R<1>`\n- OWASP: UNMAPPED — \n- Location: `x:12`\n- Evidence: e\n- Remediation: r\n",
+  "oddHtml": "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>Static Analysis Report sast-20260101000000</title><style>body{font-family:system-ui,sans-serif;line-height:1.5;color:#1b2a2e;margin:2rem;max-width:1200px}code{font-family:ui-monospace,monospace;word-break:break-all}.meta{color:#57676b}.severity{display:inline-block;background:#68777d;color:#fff;border-radius:99px;padding:.1rem .5rem;font-size:.75rem;font-weight:700;text-transform:uppercase}.severity.critical,.severity.high{background:#b43030}.severity.medium{background:#bd7424}.severity.low{background:#547f9c}table{border-collapse:collapse;width:100%;margin-top:1rem}th,td{border:1px solid #d9d6cb;padding:.65rem;text-align:left;vertical-align:top}th{background:#e1ece8}hr{border:0;border-top:1px solid #d9d6cb;margin:.5rem 0}small{color:#57676b}</style></head><body><h1>Static Analysis Report</h1><p class=\"meta\">Run <code>sast-20260101000000</code> · 2026-01-01T00:00:00.000Z · 2 files scanned · 2 findings</p><p class=\"meta\">Source directory: <code>&lt;src&gt; &amp; &quot;q&quot;</code></p><p><span class=\"severity critical\">critical 0</span> <span class=\"severity high\">high 1</span> <span class=\"severity medium\">medium 0</span> <span class=\"severity low\">low 0</span> <span class=\"severity info\">info 0</span></p><table><thead><tr><th>Severity</th><th>Rule</th><th>OWASP</th><th>Location</th><th>Evidence / remediation</th></tr></thead><tbody><tr><td><span class=\"severity medium\">medium</span></td><td><code>R&lt;1&gt;</code><br>T</td><td>UNMAPPED<br><small></small></td><td><code>a/b.js</code></td><td>e<hr><strong>Remediation</strong><br>r</td></tr><tr><td><span class=\"severity low\">low</span></td><td><code>R&lt;1&gt;</code><br>T</td><td>UNMAPPED<br><small></small></td><td><code>x:12</code></td><td>e<hr><strong>Remediation</strong><br>r</td></tr></tbody></table></body></html>",
+  "oddSarif": {
+    "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+    "version": "2.1.0",
+    "runs": [
+      {
+        "columnKind": "utf16CodeUnits",
+        "tool": {
+          "driver": {
+            "name": "Web Security Hub SAST",
+            "informationUri": "https://github.com/masahiroid/web-security-hub",
+            "rules": [
+              {
+                "id": "R<1>",
+                "name": "T",
+                "shortDescription": {
+                  "text": "T"
+                },
+                "help": {
+                  "text": "r"
+                },
+                "properties": {
+                  "owasp": "UNMAPPED"
+                }
+              }
+            ]
+          }
+        },
+        "results": [
+          {
+            "ruleId": "R<1>",
+            "level": "warning",
+            "message": {
+              "text": "e Remediation: r"
+            },
+            "locations": [
+              {
+                "physicalLocation": {
+                  "artifactLocation": {
+                    "uri": "a/b.js"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "ruleId": "R<1>",
+            "level": "note",
+            "message": {
+              "text": "e Remediation: r"
+            },
+            "locations": [
+              {
+                "physicalLocation": {
+                  "artifactLocation": {
+                    "uri": "x"
+                  },
+                  "region": {
+                    "startLine": 12
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "runId": "sast-20260304050607"
+}

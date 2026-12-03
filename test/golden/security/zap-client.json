@@ -1,0 +1,59 @@
+{
+  "baseUrl": "<zap>",
+  "defaultBase": "http://127.0.0.1:8090",
+  "version": {
+    "version": "2.16.0"
+  },
+  "scanId": "7",
+  "wait": {
+    "completed": true,
+    "progress": 100
+  },
+  "timedOut": {
+    "completed": false,
+    "progress": 0
+  },
+  "alerts": [
+    {
+      "pluginId": "10021",
+      "alert": "X-Content-Type-Options Header Missing",
+      "riskcode": "1",
+      "confidence": "Medium",
+      "url": "http://t.test/a#frag",
+      "description": "desc",
+      "evidence": "ev",
+      "other": "other",
+      "solution": "fix",
+      "cweid": "693",
+      "wascid": "15",
+      "reference": "ref"
+    }
+  ],
+  "noAlerts": [],
+  "messages": [
+    {
+      "requestHeader": "GET http://t.test/a HTTP/1.1\r\nX-Web-Security-Case-Id: case-1\r\n"
+    }
+  ],
+  "progress": [
+    "ZAP active scan: 40%",
+    "ZAP active scan: 100%"
+  ],
+  "errors": [
+    "denied",
+    "boom",
+    "ZAP API error: 404"
+  ],
+  "requests": [
+    "/bad-code?apikey=k",
+    "/bad-detail?apikey=k",
+    "/missing?apikey=k",
+    "/JSON/core/view/version/?apikey=k",
+    "/JSON/ascan/action/scan/?url=http://t.test/&recurse=true&inScopeOnly=true&apikey=k",
+    "/JSON/ascan/view/status/?scanId=7&apikey=k",
+    "/JSON/ascan/view/status/?scanId=7&apikey=k",
+    "/JSON/core/view/alerts/?baseurl=http://t.test/&start=0&count=9999&apikey=k",
+    "/JSON/core/view/alerts/?baseurl=empty&start=0&count=9999",
+    "/JSON/core/view/messages/?baseurl=http://t.test/&start=0&count=9999&apikey=k"
+  ]
+}

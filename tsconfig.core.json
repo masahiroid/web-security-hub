@@ -24,6 +24,7 @@
     "core/crawler/typed/**/*.ts",
     "core/codegen/typed/**/*.ts",
     "core/runner/typed/**/*.ts",
-    "core/scenario/typed/**/*.ts"
+    "core/scenario/typed/**/*.ts",
+    "core/security/typed/**/*.ts"
   ]
 }
