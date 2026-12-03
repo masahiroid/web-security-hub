@@ -12,7 +12,10 @@ const BUNDLED_DRIVER = 'node_modules/appium-xcuitest-driver/node_modules/';
 const BUNDLED_REASON = 'Copy bundled inside a development-only iOS driver; not part of any shipped build and not replaceable by overrides.';
 const ACCEPTED = [
   ['GHSA-3g3m-2fjr-6pw4', 'glob'],
-  ['GHSA-g3hv-75wg-m249', 'minimatch']
+  ['GHSA-g3hv-75wg-m249', 'minimatch'],
+  ['GHSA-qxr8-q827-836c', 'glob'],
+  ['GHSA-c859-jr93-m5j4', 'minimatch'],
+  ['GHSA-37g9-w4hg-h9qr', 'ws']
 ].map(([advisory, name]) => ({
   advisory,
   path: `${BUNDLED_DRIVER}${name}`,
