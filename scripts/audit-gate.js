@@ -8,20 +8,9 @@ const { spawnSync } = require('child_process');
  * Accepted advisories. Each entry names one advisory in one install path and
  * stops being accepted on `expires`, so it cannot be forgotten.
  */
-const BUNDLED_DRIVER = 'node_modules/appium-xcuitest-driver/node_modules/';
-const BUNDLED_REASON = 'Copy bundled inside a development-only iOS driver; not part of any shipped build and not replaceable by overrides.';
-const ACCEPTED = [
-  ['GHSA-3g3m-2fjr-6pw4', 'glob'],
-  ['GHSA-g3hv-75wg-m249', 'minimatch'],
-  ['GHSA-qxr8-q827-836c', 'glob'],
-  ['GHSA-c859-jr93-m5j4', 'minimatch'],
-  ['GHSA-37g9-w4hg-h9qr', 'ws']
-].map(([advisory, name]) => ({
-  advisory,
-  path: `${BUNDLED_DRIVER}${name}`,
-  expires: '2026-12-31',
-  reason: BUNDLED_REASON
-}));
+// Add entries as { advisory, path, expires: 'YYYY-MM-DD', reason } only when an
+// advisory cannot be removed by an update or override. None are needed today.
+const ACCEPTED = [];
 
 
 /** Returns advisory findings (advisory id + install path) from `npm audit --json` output. */
