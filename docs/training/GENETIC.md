@@ -50,7 +50,11 @@ Results depend on the seeds and the trial limit; raise the limit to compare unde
 
 - **Off** is the default. The search is complete without a model.
 - **Mock** is a deterministic test stand-in that nudges the best candidates. It is not a language model; use it to try the workflow.
-- **Model on this machine** connects to an OpenAI-compatible server on `127.0.0.1` (for example a llama.cpp server). Only typed candidate values and scores are sent, never URLs, credentials, files or evidence.
+- **Model on this machine** connects to an OpenAI-compatible server on `127.0.0.1`. Only typed candidate values and scores are sent, never URLs, credentials, files or evidence.
+  Examples: a llama.cpp server (`http://127.0.0.1:8080`), Ollama (`http://127.0.0.1:11434`, with a model name from `ollama list`) or an mlx_lm server (`http://127.0.0.1:8080`).
+  Models that think (reason) before answering are asked to answer directly.
+  llama.cpp and Ollama enforce the response shape with the schema. The mlx_lm server does not, so if the model does not answer in the required shape its candidates are not used and the search continues without the model.
+  The first request may take long while the model loads and can time out. Start the model once beforehand to avoid this.
   Every reply is checked against a strict schema and the allowed values. An invalid, truncated, refused, oversized or duplicate reply is not executed; after a limited number of retries the GA continues without the model.
 - The model cannot change the scope, profiles or HTTP trial limit. Candidates that replace part of the GA's slots do not consume extra trials.
 - Sending to a remote service is intentionally not offered in this window. The command line needs an explicit permission flag, an environment variable name for the key and a cost ceiling.

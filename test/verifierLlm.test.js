@@ -103,6 +103,8 @@ test('local provider speaks the loopback chat API and rejects unsafe replies', a
     const sent = JSON.parse(requests[0].body);
     assert.equal(requests[0].url, '/v1/chat/completions');
     assert.equal(sent.response_format.type, 'json_schema'); assert.equal(sent.max_tokens, 64); assert.equal(sent.stream, false);
+    // Thinking models (Ollama, llama.cpp, mlx_lm) are asked to answer directly; the request fields stay authoritative.
+    assert.equal(sent.reasoning_effort, 'none'); assert.deepEqual(sent.chat_template_kwargs, { enable_thinking: false }); assert.equal(sent.model, 'm');
     assert.equal(requests[0].headers.authorization, undefined); assert.equal(requests[0].headers.cookie, undefined);
   });
   const failures = {
@@ -194,6 +196,8 @@ test('remote provider sends the key only as a bearer header and records neither 
   assert.equal(seen[0].url, 'https://api.example.com/v1/chat/completions');
   assert.equal(seen[0].init.headers.authorization, 'Bearer TOPSECRET');
   assert.ok(!seen[0].init.body.includes('TOPSECRET'));
+  const remoteBody = JSON.parse(seen[0].init.body);
+  assert.equal(remoteBody.reasoning_effort, undefined); assert.equal(remoteBody.chat_template_kwargs, undefined);
   assert.throws(() => createRemoteProvider('https://api.example.com', 'm', ''));
   assert.throws(() => createRemoteProvider('http://api.example.com', 'm', 'k'));
   const result = await runCampaign(remote({ maxCost: 100 }), { env: { LLM_API_KEY: 'TOPSECRET' }, llmProvider: provider });
