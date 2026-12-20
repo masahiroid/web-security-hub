@@ -30,10 +30,10 @@ OWASP のリスク分類を基準にした、ローカル実行の Web セキュ
 
 | OS | インストーラー | 状態 |
 |---|---|---|
-| macOS / Apple Silicon | [DMG をダウンロード](https://github.com/antennefrance/web-security-hub/releases/download/desktop-v6.3.2/Web-Security-Hub_6.3.2_macos_arm64.dmg) | Developer ID 署名・Apple 公証済み |
-| Windows / x64 | [セットアップをダウンロード](https://github.com/antennefrance/web-security-hub/releases/download/desktop-v6.3.2/Web-Security-Hub_6.3.2_windows_x64_setup.exe) | 未署名 |
+| macOS / Apple Silicon | [DMG をダウンロード](https://github.com/antennefrance/web-security-hub/releases/download/desktop-v6.4.0/Web-Security-Hub_6.4.0_macos_arm64.dmg) | Developer ID 署名・Apple 公証済み |
+| Windows / x64 | [セットアップをダウンロード](https://github.com/antennefrance/web-security-hub/releases/download/desktop-v6.4.0/Web-Security-Hub_6.4.0_windows_x64_setup.exe) | 未署名 |
 
-[配布ファイルと SHA-256](https://github.com/antennefrance/web-security-hub/releases/tag/desktop-v6.3.2)。macOS Intel / Linux はソース版をご利用ください。
+[配布ファイルと SHA-256](https://github.com/antennefrance/web-security-hub/releases/tag/desktop-v6.4.0)。macOS Intel / Linux はソース版をご利用ください。
 
 ## デスクトップ版・ダブルクリック起動
 
