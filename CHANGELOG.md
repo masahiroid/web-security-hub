@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `npm run dynamic-scan` is ready for CI: it writes JSON and Markdown reports, can crawl through ZAP (`--zap-url`, `--zap-proxy`), accepts a login or business-flow scenario, and exits with 1 when findings at or above `--fail-on` exist. `--baseline` lists new and resolved findings compared with an earlier report, and `--fail-on-new-only` fails only on new ones. Active testing requires both `--active` and `--confirm-authorized`. The command now prints a one-line summary instead of the full result; use `--json` for the full report.
+
 ## 6.4.0
 
 - New GitHub Action: add `antennefrance/web-security-hub@v6.4.0` to a workflow to scan your repository on every push and see the findings in GitHub code scanning. The job can fail when findings at or above a chosen severity exist. The scan runs inside your workflow; source code is not sent to another service.

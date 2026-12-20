@@ -12,7 +12,7 @@
     "start": "node server/index.js",
     "test": "node --test",
     "postinstall": "playwright install chromium firefox webkit || true",
-    "dynamic-scan": "node core/cli/securityScan.js",
+    "dynamic-scan": "node core/cli/dynamicScan.js",
     "autoflow": "node core/cli/autoflow.js",
     "replay": "node core/cli/replay.js",
     "training:start": "node training/sample-site/server.js",

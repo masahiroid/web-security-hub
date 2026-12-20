@@ -71,3 +71,45 @@ jobs:
           test "$OUTCOME" = failure
           test "$EXIT_CODE" = 1
           node -e "const s=JSON.parse(require('fs').readFileSync('action-sample.sarif','utf8'));const r=s.runs[0].results;if(!r.length||!r.every(x=>x.locations[0].physicalLocation.artifactLocation.uri.startsWith('training/sast/before/')))process.exit(1);console.log(r.length+' results')"
+
+  dynamic-zap:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24.22.1'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build:verifier
+      - name: Start the training site and ZAP on the runner's loopback
+        run: |
+          node training/sample-site/server.js > site.log 2>&1 &
+          docker run -d --name zap --network host ghcr.io/zaproxy/zaproxy:stable \
+            zap.sh -daemon -host 127.0.0.1 -port 8090 -config api.disablekey=true
+          for attempt in $(seq 1 60); do
+            curl -fsS http://127.0.0.1:8090/JSON/core/view/version/ > /dev/null && curl -fsS http://127.0.0.1:4180/ > /dev/null && exit 0
+            sleep 3
+          done
+          docker logs zap | tail -50
+          exit 1
+      - name: Dynamic scan through ZAP
+        run: |
+          set +e
+          npm run -s dynamic-scan -- http://127.0.0.1:4180/ --max-pages 5 \
+            --zap-url http://127.0.0.1:8090 --zap-proxy http://127.0.0.1:8090 \
+            --json dynamic.json --markdown dynamic.md
+          code=$?
+          set -e
+          cat dynamic.md >> "$GITHUB_STEP_SUMMARY"
+          test "$code" = 1
+          node -e "const r=JSON.parse(require('fs').readFileSync('dynamic.json','utf8'));if(!r.zap||!r.zap.version||!r.findings.some(f=>/^ZAP-/.test(f.id)))process.exit(1);console.log(r.findings.length+' findings, ZAP '+r.zap.version)"
+      - name: Unchanged baseline does not fail with --fail-on-new-only
+        run: |
+          npm run -s dynamic-scan -- http://127.0.0.1:4180/ --max-pages 5 \
+            --zap-url http://127.0.0.1:8090 --zap-proxy http://127.0.0.1:8090 \
+            --baseline dynamic.json --fail-on-new-only --fail-on high

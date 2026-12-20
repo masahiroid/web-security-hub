@@ -239,7 +239,7 @@ Verification APIs are protected by a session issued at start-up and accept only 
 | Purpose | Command |
 |---|---|
 | Start the app | `npm start` (default port 4173) |
-| Dynamic assessment | `npm run dynamic-scan -- <URL>` |
+| Dynamic assessment | `npm run dynamic-scan -- <URL> [--json <file>] [--markdown <file>] [--zap-url <url>] [--baseline <file>]` (see README) |
 | Sample verification | `npm run verifier:run -- --mode baseline|changed|fixed` |
 | Genetic search | `npm run verifier:run -- --genetic-fixture` (`--method rules|ga`, `--llm` and others) |
 | Three-method comparison | `npm run verifier:run -- --genetic-compare` |
