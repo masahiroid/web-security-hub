@@ -39,6 +39,7 @@
     "pretest": "npm run build:verifier",
     "preverifier:test": "npm run build:verifier",
     "preverifier:fixture": "npm run build:verifier",
+    "static-scan": "node core/cli/staticScan.js",
     "verifier:run": "node core/verifier/generated/cli/verifier.js",
     "verifier:mcp": "node core/verifier/generated/cli/mcp.js",
     "preverifier:run": "npm run build:verifier",

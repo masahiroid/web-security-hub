@@ -86,6 +86,43 @@ To passively assess an authorized target from the CLI:
 npm run dynamic-scan -- https://staging.example.com/
 ```
 
+## Static analysis in CI (GitHub Action)
+
+Scan your repository on every push and see the results in GitHub code scanning. The scan runs inside your workflow; source code is not sent to another service.
+
+```yaml
+name: Web Security Hub
+on: [push, pull_request]
+permissions:
+  contents: read
+  security-events: write
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: antennefrance/web-security-hub@v6.4.0
+        with:
+          path: .          # folder to scan
+          fail-on: high    # critical, high, medium, low, info or none
+```
+
+| Input | Default | Meaning |
+|---|---|---|
+| `path` | `.` | Folder to scan, relative to the repository root |
+| `fail-on` | `high` | Fail the job when findings at or above this severity exist; `none` never fails |
+| `sarif-file` | `web-security-hub.sarif` | Where the SARIF report is written |
+| `upload` | `true` | Upload the report to code scanning (needs `security-events: write`) |
+
+The same scan runs locally from a source checkout:
+
+```sh
+npm run build:verifier
+npm run static-scan -- ./src --sarif report.sarif --markdown report.md --fail-on high
+```
+
+Exit codes: 0 no findings at or above `--fail-on`, 1 such findings exist, 2 error.
+
 ## Verification workspaces
 
 Each workspace runs against a built-in sample or an explicitly authorized local target, keeps results as private JSON and HTML on your machine, and has an illustrated guide in English and Japanese.

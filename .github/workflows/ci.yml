@@ -47,3 +47,27 @@ jobs:
       - run: cargo audit --file src-tauri/Cargo.lock
       - name: Verify optimized upstream soundness backport
         run: cargo test --release --manifest-path src-tauri/vendor/glib-0.18.5/Cargo.toml --test variant_iter_soundness
+  action:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Run the published action on the SAST training sample
+        id: sample
+        continue-on-error: true
+        uses: ./
+        with:
+          path: training/sast/before
+          fail-on: high
+          sarif-file: action-sample.sarif
+          upload: 'false'
+      - name: Check the action result
+        env:
+          OUTCOME: ${{ steps.sample.outcome }}
+          EXIT_CODE: ${{ steps.sample.outputs.exit-code }}
+        run: |
+          test "$OUTCOME" = failure
+          test "$EXIT_CODE" = 1
+          node -e "const s=require('./action-sample.sarif');const r=s.runs[0].results;if(!r.length||!r.every(x=>x.locations[0].physicalLocation.artifactLocation.uri.startsWith('training/sast/before/')))process.exit(1);console.log(r.length+' results')"
