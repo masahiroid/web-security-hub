@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 6.3.2
+
+- Dynamic scan findings (missing security headers, HTTP use, cookies, mixed content, password forms, inline event handlers and the safe-mode notice) are now shown in English or French when that interface language is selected. Previously they were always shown in Japanese.
+- The illustrated course uses screenshots of the current interface.
+- Updated Tauri (2.13.1), acorn (8.19.2) and development tools.
+
 ## 6.3.1
 
 - The Windows source launcher now unpacks its private Node.js with the system tar tool, because Expand-Archive fails on current Windows PowerShell builds. If the unpacked runtime is incomplete, the launcher stops with a clear message.
