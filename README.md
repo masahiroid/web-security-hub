@@ -31,10 +31,10 @@ Web Security Hub is a locally run web-security assessment and form-regression te
 
 | Platform | Installer | Status |
 |---|---|---|
-| macOS / Apple Silicon | [Download DMG](https://github.com/antennefrance/web-security-hub/releases/download/desktop-v6.4.0/Web-Security-Hub_6.4.0_macos_arm64.dmg) | Developer ID signed and Apple notarized |
-| Windows / x64 | [Download setup](https://github.com/antennefrance/web-security-hub/releases/download/desktop-v6.4.0/Web-Security-Hub_6.4.0_windows_x64_setup.exe) | Unsigned |
+| macOS / Apple Silicon | [Download DMG](https://github.com/antennefrance/web-security-hub/releases/download/desktop-v6.5.0/Web-Security-Hub_6.5.0_macos_arm64.dmg) | Developer ID signed and Apple notarized |
+| Windows / x64 | [Download setup](https://github.com/antennefrance/web-security-hub/releases/download/desktop-v6.5.0/Web-Security-Hub_6.5.0_windows_x64_setup.exe) | Unsigned |
 
-[Release files and SHA-256 checksums](https://github.com/antennefrance/web-security-hub/releases/tag/desktop-v6.4.0). Use the source edition on Intel Macs or Linux.
+[Release files and SHA-256 checksums](https://github.com/antennefrance/web-security-hub/releases/tag/desktop-v6.5.0). Use the source edition on Intel Macs or Linux.
 
 ## Desktop and double-click startup
 
@@ -98,7 +98,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: antennefrance/web-security-hub@v6.4.0
+      - uses: antennefrance/web-security-hub@v6.5.0
         with:
           path: .          # folder to scan
           fail-on: high    # critical, high, medium, low, info or none
