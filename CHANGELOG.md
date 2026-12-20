@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 6.3.1
+
+- The Windows source launcher now unpacks its private Node.js with the system tar tool, because Expand-Archive fails on current Windows PowerShell builds. If the unpacked runtime is incomplete, the launcher stops with a clear message.
+- Updated Playwright (1.66.1), Tauri (2.13.0), express-rate-limit (8.7.6) and development tools.
+
 ## 6.3.0
 
 - Model-assisted search ("Model on this machine") works with Ollama and mlx_lm servers in addition to llama.cpp. Models that think before answering are asked to answer directly, so their output no longer runs out of the response allowance. mlx_lm does not enforce the response shape, so candidates from a model that answers in another shape are not used and the search continues without them.

@@ -26,6 +26,15 @@ jobs:
       - name: Verify real owned ZAP runtime
         run: npm run verifier:verify-zap -- --install
       - run: npm run release:check
+      - name: Verify source bootstrap with private Node.js
+        shell: pwsh
+        env:
+          WSH_FORCE_PRIVATE_NODE: '1'
+        run: |
+          ./scripts/bootstrap/start.ps1 --doctor
+          if ($LASTEXITCODE -ne 0) { throw "start.ps1 --doctor failed with $LASTEXITCODE" }
+          $version = (Get-Content desktop/node-runtime.json -Raw | ConvertFrom-Json).version
+          if (-not (Test-Path ".runtime/node-v$version-win-x64/node.exe")) { throw 'Private Node.js was not installed' }
       - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
       - run: npm run desktop:build -- --bundles nsis -- --locked
       - name: Verify installed native application

@@ -24,7 +24,15 @@ if (-not $useSystem) {
             $expected = $config.sha256."win32-$arch"
             $actual = (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant()
             if ($actual -ne $expected) { throw 'Node checksum mismatch; refusing installation.' }
-            Expand-Archive -LiteralPath $archive -DestinationPath $cache -Force
+            # Windows tar handles zip archives; Expand-Archive fails on some current PowerShell builds.
+            $tar = Join-Path $env:SystemRoot 'System32\tar.exe'
+            if (Test-Path -LiteralPath $tar) {
+                & $tar -xf $archive -C $cache
+                if ($LASTEXITCODE -ne 0) { throw 'Node archive extraction failed.' }
+            } else {
+                Expand-Archive -LiteralPath $archive -DestinationPath $cache -Force
+            }
+            if (-not (Test-Path -LiteralPath $node)) { throw 'Node archive did not contain node.exe; refusing to continue.' }
         } finally { Remove-Item -LiteralPath $archive -Force -ErrorAction SilentlyContinue }
     }
     $env:PATH = "$private;$env:PATH"
