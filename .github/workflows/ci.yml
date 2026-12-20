@@ -70,4 +70,4 @@ jobs:
         run: |
           test "$OUTCOME" = failure
           test "$EXIT_CODE" = 1
-          node -e "const s=require('./action-sample.sarif');const r=s.runs[0].results;if(!r.length||!r.every(x=>x.locations[0].physicalLocation.artifactLocation.uri.startsWith('training/sast/before/')))process.exit(1);console.log(r.length+' results')"
+          node -e "const s=JSON.parse(require('fs').readFileSync('action-sample.sarif','utf8'));const r=s.runs[0].results;if(!r.length||!r.every(x=>x.locations[0].physicalLocation.artifactLocation.uri.startsWith('training/sast/before/')))process.exit(1);console.log(r.length+' results')"
