@@ -47,6 +47,7 @@ test('baseline comparison keys findings by rule and location', () => {
 test('markdown escapes table cells and states the limitation', () => {
   const markdown = renderDynamicMarkdown({ tool: 'web-security-hub dynamic-scan', generatedAt: 'now', targetUrl: 'https://x.example', mode: 'passive', pagesScanned: 1, zap: undefined, summary: { critical: 0, high: 0, medium: 0, low: 1, info: 0 }, findings: [{ ...finding('A', 'low', '/a'), evidence: 'a|b\nc' }] });
   assert.match(markdown, /a\\\|b c/);
+  assert.match(renderDynamicMarkdown({ tool: 't', generatedAt: 'n', targetUrl: 'u', mode: 'passive', pagesScanned: 0, zap: undefined, summary: {}, findings: [{ ...finding('A', 'low', '/a'), evidence: 'x\\|y' }] }), /x\\\\\\|y/);
   assert.match(markdown, /does not prove the target is safe/);
 });
 

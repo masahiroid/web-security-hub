@@ -161,7 +161,7 @@ export interface DynamicScanReport {
 }
 
 function cell(value: unknown): string {
-  return String(value ?? '').replace(/\|/g, '\\|').replace(/\r?\n/g, ' ');
+  return String(value ?? '').replace(/[\\|]/g, '\\$&').replace(/\r?\n/g, ' ');
 }
 
 function findingRows(items: readonly ReportFinding[]): string[] {
