@@ -1,0 +1,73 @@
+name: Web Security Hub static analysis
+description: Scan source code locally for OWASP-aligned issues and report them to GitHub code scanning as SARIF.
+author: antennefrance
+branding:
+  icon: shield
+  color: green
+inputs:
+  path:
+    description: Folder to scan, relative to the repository root.
+    required: false
+    default: '.'
+  fail-on:
+    description: Fail the step when findings at or above this severity exist (critical, high, medium, low, info or none).
+    required: false
+    default: high
+  sarif-file:
+    description: Where to write the SARIF report.
+    required: false
+    default: web-security-hub.sarif
+  upload:
+    description: Upload the SARIF report to GitHub code scanning (needs the security-events write permission).
+    required: false
+    default: 'true'
+outputs:
+  sarif-file:
+    description: Path of the SARIF report.
+    value: ${{ inputs.sarif-file }}
+  exit-code:
+    description: 0 when no findings reach fail-on, 1 when they do, 2 on error.
+    value: ${{ steps.scan.outputs.exit-code }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+      with:
+        node-version: 24
+    - name: Prepare Web Security Hub
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      env:
+        PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+      run: |
+        npm ci --ignore-scripts --no-audit --no-fund
+        npm run build:verifier
+    - name: Scan
+      id: scan
+      shell: bash
+      env:
+        WSH_ACTION_PATH: ${{ github.action_path }}
+        WSH_PATH: ${{ inputs.path }}
+        WSH_FAIL_ON: ${{ inputs.fail-on }}
+        WSH_SARIF: ${{ inputs.sarif-file }}
+      run: |
+        set +e
+        node "$WSH_ACTION_PATH/core/cli/staticScan.js" "$WSH_PATH" --sarif "$WSH_SARIF" --fail-on "$WSH_FAIL_ON" --uri-prefix "$WSH_PATH"
+        code=$?
+        echo "exit-code=$code" >> "$GITHUB_OUTPUT"
+        if [ "$code" -eq 2 ]; then exit 2; fi
+    - name: Upload to code scanning
+      if: ${{ inputs.upload == 'true' }}
+      uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
+      with:
+        sarif_file: ${{ inputs.sarif-file }}
+        category: web-security-hub
+    - name: Apply fail-on
+      if: ${{ steps.scan.outputs.exit-code == '1' }}
+      shell: bash
+      env:
+        WSH_FAIL_ON: ${{ inputs.fail-on }}
+        WSH_SARIF: ${{ inputs.sarif-file }}
+      run: |
+        echo "::error::Web Security Hub found issues at or above $WSH_FAIL_ON. See the code scanning results or $WSH_SARIF."
+        exit 1

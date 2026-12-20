@@ -24,16 +24,16 @@ OWASP のリスク分類を基準にした、ローカル実行の Web セキュ
 - **検査をひとつの作業画面で。** サイトの巡回、フォームテストの生成と再実行、OWASP に沿った動的・静的検査、基準版・変更版・修正版の比較ができます。
 - **次の行動につながる証拠。** 指摘はソースとルートに対応付けられ、SARIF や OpenVEX 草案として出力できます。MCP サーバーで、許可した範囲だけ AI アシスタントに結果を読ませられます。
 
-![変更されたサイトを基準版と比較した動的スキャン結果](docs/training/images/ja/12-dast-changed.png)
+![画面の流れ：サイト設定、テスト生成、ケース編集、回帰比較、動的スキャン、静的解析](docs/images/demo-ja.gif)
 
 ## アプリのダウンロード
 
 | OS | インストーラー | 状態 |
 |---|---|---|
-| macOS / Apple Silicon | [DMG をダウンロード](https://github.com/antennefrance/web-security-hub/releases/download/desktop-v6.3.2/Web-Security-Hub_6.3.2_macos_arm64.dmg) | Developer ID 署名・Apple 公証済み |
-| Windows / x64 | [セットアップをダウンロード](https://github.com/antennefrance/web-security-hub/releases/download/desktop-v6.3.2/Web-Security-Hub_6.3.2_windows_x64_setup.exe) | 未署名 |
+| macOS / Apple Silicon | [DMG をダウンロード](https://github.com/antennefrance/web-security-hub/releases/download/desktop-v6.4.0/Web-Security-Hub_6.4.0_macos_arm64.dmg) | Developer ID 署名・Apple 公証済み |
+| Windows / x64 | [セットアップをダウンロード](https://github.com/antennefrance/web-security-hub/releases/download/desktop-v6.4.0/Web-Security-Hub_6.4.0_windows_x64_setup.exe) | 未署名 |
 
-[配布ファイルと SHA-256](https://github.com/antennefrance/web-security-hub/releases/tag/desktop-v6.3.2)。macOS Intel / Linux はソース版をご利用ください。
+[配布ファイルと SHA-256](https://github.com/antennefrance/web-security-hub/releases/tag/desktop-v6.4.0)。macOS Intel / Linux はソース版をご利用ください。
 
 ## デスクトップ版・ダブルクリック起動
 
@@ -85,6 +85,43 @@ CLI で許可済みの対象をパッシブ診断する場合:
 ```sh
 npm run dynamic-scan -- https://staging.example.com/
 ```
+
+## CI での静的解析（GitHub Action）
+
+push のたびにリポジトリを検査し、結果を GitHub のコードスキャン画面で確認できます。検査はワークフローの中で実行され、ソースコードを外部サービスへ送信しません。
+
+```yaml
+name: Web Security Hub
+on: [push, pull_request]
+permissions:
+  contents: read
+  security-events: write
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: antennefrance/web-security-hub@v6.4.0
+        with:
+          path: .          # 検査するフォルダー
+          fail-on: high    # critical, high, medium, low, info, none
+```
+
+| 入力 | 既定値 | 意味 |
+|---|---|---|
+| `path` | `.` | 検査するフォルダー（リポジトリのルートからの相対パス） |
+| `fail-on` | `high` | この重大度以上の指摘があればジョブを失敗にします。`none` は失敗にしません |
+| `sarif-file` | `web-security-hub.sarif` | SARIF レポートの出力先 |
+| `upload` | `true` | レポートをコードスキャンへアップロードします（`security-events: write` が必要） |
+
+ソース版では、同じ検査を手元で実行できます。
+
+```sh
+npm run build:verifier
+npm run static-scan -- ./src --sarif report.sarif --markdown report.md --fail-on high
+```
+
+終了コード：0＝`--fail-on` 以上の指摘なし、1＝指摘あり、2＝エラー。
 
 ## 検証機能
 

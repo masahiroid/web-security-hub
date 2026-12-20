@@ -24,16 +24,16 @@ Web Security Hub is a locally run web-security assessment and form-regression te
 - **One workspace for the whole check.** Crawl a site, generate and replay form tests, run OWASP-aligned dynamic and static scans, and compare baseline, changed and fixed versions.
 - **Evidence you can act on.** Findings link to source and route, export as SARIF and OpenVEX drafts, and an MCP server lets AI assistants read results with your permission.
 
-![Dynamic scan results for a changed site](docs/training/images/en/12-dast-changed.png)
+![Tour: site settings, test generation, case editor, regression comparison, dynamic scan and static analysis](docs/images/demo-en.gif)
 
 ## Download the application
 
 | Platform | Installer | Status |
 |---|---|---|
-| macOS / Apple Silicon | [Download DMG](https://github.com/antennefrance/web-security-hub/releases/download/desktop-v6.3.2/Web-Security-Hub_6.3.2_macos_arm64.dmg) | Developer ID signed and Apple notarized |
-| Windows / x64 | [Download setup](https://github.com/antennefrance/web-security-hub/releases/download/desktop-v6.3.2/Web-Security-Hub_6.3.2_windows_x64_setup.exe) | Unsigned |
+| macOS / Apple Silicon | [Download DMG](https://github.com/antennefrance/web-security-hub/releases/download/desktop-v6.4.0/Web-Security-Hub_6.4.0_macos_arm64.dmg) | Developer ID signed and Apple notarized |
+| Windows / x64 | [Download setup](https://github.com/antennefrance/web-security-hub/releases/download/desktop-v6.4.0/Web-Security-Hub_6.4.0_windows_x64_setup.exe) | Unsigned |
 
-[Release files and SHA-256 checksums](https://github.com/antennefrance/web-security-hub/releases/tag/desktop-v6.3.2). Use the source edition on Intel Macs or Linux.
+[Release files and SHA-256 checksums](https://github.com/antennefrance/web-security-hub/releases/tag/desktop-v6.4.0). Use the source edition on Intel Macs or Linux.
 
 ## Desktop and double-click startup
 
@@ -85,6 +85,43 @@ To passively assess an authorized target from the CLI:
 ```sh
 npm run dynamic-scan -- https://staging.example.com/
 ```
+
+## Static analysis in CI (GitHub Action)
+
+Scan your repository on every push and see the results in GitHub code scanning. The scan runs inside your workflow; source code is not sent to another service.
+
+```yaml
+name: Web Security Hub
+on: [push, pull_request]
+permissions:
+  contents: read
+  security-events: write
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: antennefrance/web-security-hub@v6.4.0
+        with:
+          path: .          # folder to scan
+          fail-on: high    # critical, high, medium, low, info or none
+```
+
+| Input | Default | Meaning |
+|---|---|---|
+| `path` | `.` | Folder to scan, relative to the repository root |
+| `fail-on` | `high` | Fail the job when findings at or above this severity exist; `none` never fails |
+| `sarif-file` | `web-security-hub.sarif` | Where the SARIF report is written |
+| `upload` | `true` | Upload the report to code scanning (needs `security-events: write`) |
+
+The same scan runs locally from a source checkout:
+
+```sh
+npm run build:verifier
+npm run static-scan -- ./src --sarif report.sarif --markdown report.md --fail-on high
+```
+
+Exit codes: 0 no findings at or above `--fail-on`, 1 such findings exist, 2 error.
 
 ## Verification workspaces
 
