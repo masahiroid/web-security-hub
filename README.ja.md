@@ -31,10 +31,10 @@ OWASP のリスク分類を基準にした、ローカル実行の Web セキュ
 
 | OS | インストーラー | 状態 |
 |---|---|---|
-| macOS / Apple Silicon | [DMG をダウンロード](https://github.com/antennefrance/web-security-hub/releases/download/desktop-v6.4.0/Web-Security-Hub_6.4.0_macos_arm64.dmg) | Developer ID 署名・Apple 公証済み |
-| Windows / x64 | [セットアップをダウンロード](https://github.com/antennefrance/web-security-hub/releases/download/desktop-v6.4.0/Web-Security-Hub_6.4.0_windows_x64_setup.exe) | 未署名 |
+| macOS / Apple Silicon | [DMG をダウンロード](https://github.com/antennefrance/web-security-hub/releases/download/desktop-v6.5.0/Web-Security-Hub_6.5.0_macos_arm64.dmg) | Developer ID 署名・Apple 公証済み |
+| Windows / x64 | [セットアップをダウンロード](https://github.com/antennefrance/web-security-hub/releases/download/desktop-v6.5.0/Web-Security-Hub_6.5.0_windows_x64_setup.exe) | 未署名 |
 
-[配布ファイルと SHA-256](https://github.com/antennefrance/web-security-hub/releases/tag/desktop-v6.4.0)。macOS Intel / Linux はソース版をご利用ください。
+[配布ファイルと SHA-256](https://github.com/antennefrance/web-security-hub/releases/tag/desktop-v6.5.0)。macOS Intel / Linux はソース版をご利用ください。
 
 ## デスクトップ版・ダブルクリック起動
 
@@ -98,7 +98,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: antennefrance/web-security-hub@v6.4.0
+      - uses: antennefrance/web-security-hub@v6.5.0
         with:
           path: .          # 検査するフォルダー
           fail-on: high    # critical, high, medium, low, info, none
