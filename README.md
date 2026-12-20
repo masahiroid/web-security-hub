@@ -30,10 +30,10 @@ Web Security Hub is a locally run web-security assessment and form-regression te
 
 | Platform | Installer | Status |
 |---|---|---|
-| macOS / Apple Silicon | [Download DMG](https://github.com/antennefrance/web-security-hub/releases/download/desktop-v6.3.1/Web-Security-Hub_6.3.1_macos_arm64.dmg) | Developer ID signed and Apple notarized |
-| Windows / x64 | [Download setup](https://github.com/antennefrance/web-security-hub/releases/download/desktop-v6.3.1/Web-Security-Hub_6.3.1_windows_x64_setup.exe) | Unsigned |
+| macOS / Apple Silicon | [Download DMG](https://github.com/antennefrance/web-security-hub/releases/download/desktop-v6.3.2/Web-Security-Hub_6.3.2_macos_arm64.dmg) | Developer ID signed and Apple notarized |
+| Windows / x64 | [Download setup](https://github.com/antennefrance/web-security-hub/releases/download/desktop-v6.3.2/Web-Security-Hub_6.3.2_windows_x64_setup.exe) | Unsigned |
 
-[Release files and SHA-256 checksums](https://github.com/antennefrance/web-security-hub/releases/tag/desktop-v6.3.1). Use the source edition on Intel Macs or Linux.
+[Release files and SHA-256 checksums](https://github.com/antennefrance/web-security-hub/releases/tag/desktop-v6.3.2). Use the source edition on Intel Macs or Linux.
 
 ## Desktop and double-click startup
 
