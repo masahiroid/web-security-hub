@@ -24,7 +24,7 @@ Web Security Hub is a locally run web-security assessment and form-regression te
 - **One workspace for the whole check.** Crawl a site, generate and replay form tests, run OWASP-aligned dynamic and static scans, and compare baseline, changed and fixed versions.
 - **Evidence you can act on.** Findings link to source and route, export as SARIF and OpenVEX drafts, and an MCP server lets AI assistants read results with your permission.
 
-![Dynamic scan results for a changed site](docs/training/images/en/12-dast-changed.png)
+![Tour: site settings, test generation, case editor, regression comparison, dynamic scan and static analysis](docs/images/demo-en.gif)
 
 ## Download the application
 
