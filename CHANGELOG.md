@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 6.3.0
+
+- Model-assisted search ("Model on this machine") works with Ollama and mlx_lm servers in addition to llama.cpp. Models that think before answering are asked to answer directly, so their output no longer runs out of the response allowance. mlx_lm does not enforce the response shape, so candidates from a model that answers in another shape are not used and the search continues without them.
+- Update Appium (4.1.0) and the source-only iOS automation driver (13.9.1). The driver no longer bundles copies of glob, minimatch and ws affected by published advisories. Desktop installers do not include these tools.
+- Update css-what (used by WebdriverIO) and the desktop app's JSON library (serde_json 1.0.157) to versions with published security fixes.
+
 ## 6.2.2
 
 - Security checks report clearer errors for malformed input: a scenario login whose selector, username or password is not text is rejected with a message, and unexpected responses from a local ZAP instance (non-object replies, non-text request headers, a non-text base URL setting) are ignored or replaced by defaults instead of causing later failures.
