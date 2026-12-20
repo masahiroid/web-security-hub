@@ -1,0 +1,45 @@
+name: Bug report / 不具合の報告
+description: Something does not work as documented. / 説明どおりに動かない
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not report security vulnerabilities here; see SECURITY.md. Remove credentials, internal URLs and personal data from logs.
+        脆弱性の報告は SECURITY.md の手順に従ってください。ログから資格情報・社内URL・個人情報を除いてください。
+  - type: input
+    id: version
+    attributes:
+      label: Version / 版
+      placeholder: "6.3.1"
+    validations:
+      required: true
+  - type: dropdown
+    id: edition
+    attributes:
+      label: Edition and OS / 版の種類とOS
+      options:
+        - Desktop app, macOS
+        - Desktop app, Windows
+        - Source edition, macOS
+        - Source edition, Windows
+        - Source edition, Linux
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce / 再現手順
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and actual result / 期待した結果と実際の結果
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots / ログ・画面
+      render: text

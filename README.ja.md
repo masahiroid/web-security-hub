@@ -1,31 +1,39 @@
 # Web Security Hub — 日本語
 
-[![Release](https://img.shields.io/github/v/release/masahiroid/web-security-hub?filter=desktop-v*&label=release)](https://github.com/masahiroid/web-security-hub/releases/latest)
-[![Windows installer CI](https://github.com/masahiroid/web-security-hub/actions/workflows/windows-installer.yml/badge.svg?branch=main)](https://github.com/masahiroid/web-security-hub/actions/workflows/windows-installer.yml?query=branch%3Amain)
-[![License: Apache-2.0](https://img.shields.io/github/license/masahiroid/web-security-hub)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/antennefrance/web-security-hub?filter=desktop-v*&label=release)](https://github.com/antennefrance/web-security-hub/releases/latest)
+[![Windows installer CI](https://github.com/antennefrance/web-security-hub/actions/workflows/windows-installer.yml/badge.svg?branch=main)](https://github.com/antennefrance/web-security-hub/actions/workflows/windows-installer.yml?query=branch%3Amain)
+[![License: Apache-2.0](https://img.shields.io/github/license/antennefrance/web-security-hub)](LICENSE)
 [![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.23122939-blue)](https://doi.org/10.5281/zenodo.23122939)
 
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/15681/badge)](https://www.bestpractices.dev/projects/15681)
 [![Website: TIP](https://img.shields.io/badge/website-TIP-0F766E)](https://tip.co.jp/web-security-hub/)
 [![Contributions welcome](https://img.shields.io/badge/contributions-welcome-2563EB)](CONTRIBUTING.md)
 
-[![Release asset downloads](https://img.shields.io/github/downloads/masahiroid/web-security-hub/total?label=asset%20downloads)](https://github.com/masahiroid/web-security-hub/releases)
-[![macOS Apple Silicon](https://img.shields.io/badge/macOS-Apple%20Silicon-000000?logo=apple)](https://github.com/masahiroid/web-security-hub/releases/latest)
-[![Windows x64](https://img.shields.io/badge/Windows-x64-0078D4)](https://github.com/masahiroid/web-security-hub/releases/latest)
+[![Release asset downloads](https://img.shields.io/github/downloads/antennefrance/web-security-hub/total?label=asset%20downloads)](https://github.com/antennefrance/web-security-hub/releases)
+[![macOS Apple Silicon](https://img.shields.io/badge/macOS-Apple%20Silicon-000000?logo=apple)](https://github.com/antennefrance/web-security-hub/releases/latest)
+[![Windows x64](https://img.shields.io/badge/Windows-x64-0078D4)](https://github.com/antennefrance/web-security-hub/releases/latest)
 [![Documentation: English / Japanese](https://img.shields.io/badge/docs-English%20%2F%20Japanese-0F766E)](docs/training/README.ja.md)
 
 [English README](README.md)
 
 OWASP のリスク分類を基準にした、ローカル実行の Web セキュリティ診断・フォーム回帰テストツールです。テストケースの値生成はルールベースで行います。表示中の SAST 結果を明示許可のうえでレビューする任意のAIレビューアダプターを備えますが、テストケース生成やスキャン本体では使用しません。
 
+## Web Security Hub の特長
+
+- **すべて手元のマシンで動きます。** 検査・テストデータ・レポートはローカルに残り、任意の AI レビューを明示的に許可しない限りクラウドへ送信しません。
+- **検査をひとつの作業画面で。** サイトの巡回、フォームテストの生成と再実行、OWASP に沿った動的・静的検査、基準版・変更版・修正版の比較ができます。
+- **次の行動につながる証拠。** 指摘はソースとルートに対応付けられ、SARIF や OpenVEX 草案として出力できます。MCP サーバーで、許可した範囲だけ AI アシスタントに結果を読ませられます。
+
+![変更されたサイトを基準版と比較した動的スキャン結果](docs/training/images/ja/12-dast-changed.png)
+
 ## アプリのダウンロード
 
 | OS | インストーラー | 状態 |
 |---|---|---|
-| macOS / Apple Silicon | [DMG をダウンロード](https://github.com/masahiroid/web-security-hub/releases/download/desktop-v6.3.1/Web-Security-Hub_6.3.1_macos_arm64.dmg) | Developer ID 署名・Apple 公証済み |
-| Windows / x64 | [セットアップをダウンロード](https://github.com/masahiroid/web-security-hub/releases/download/desktop-v6.3.1/Web-Security-Hub_6.3.1_windows_x64_setup.exe) | 未署名 |
+| macOS / Apple Silicon | [DMG をダウンロード](https://github.com/antennefrance/web-security-hub/releases/download/desktop-v6.3.2/Web-Security-Hub_6.3.2_macos_arm64.dmg) | Developer ID 署名・Apple 公証済み |
+| Windows / x64 | [セットアップをダウンロード](https://github.com/antennefrance/web-security-hub/releases/download/desktop-v6.3.2/Web-Security-Hub_6.3.2_windows_x64_setup.exe) | 未署名 |
 
-[配布ファイルと SHA-256](https://github.com/masahiroid/web-security-hub/releases/tag/desktop-v6.3.1)。macOS Intel / Linux はソース版をご利用ください。
+[配布ファイルと SHA-256](https://github.com/antennefrance/web-security-hub/releases/tag/desktop-v6.3.2)。macOS Intel / Linux はソース版をご利用ください。
 
 ## デスクトップ版・ダブルクリック起動
 

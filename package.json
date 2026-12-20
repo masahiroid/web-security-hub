@@ -1,6 +1,6 @@
 {
   "name": "web-security-hub",
-  "version": "6.3.1",
+  "version": "6.3.2",
   "private": true,
   "license": "Apache-2.0",
   "description": "Web Security Hub — OWASP-aligned dynamic web scanning and local static analysis.",
@@ -56,7 +56,7 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",
-    "acorn": "8.19.0",
+    "acorn": "8.19.2",
     "ajv": "8.20.0",
     "appium": "^4.1.0",
     "express": "^5.3.0",
@@ -68,13 +68,13 @@
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
-    "@tauri-apps/cli": "^2.12.6",
+    "@tauri-apps/cli": "^2.13.1",
     "@types/express": "5.0.6",
-    "@types/node": "24.19.4",
+    "@types/node": "24.19.5",
     "appium-xcuitest-driver": "^13.9.1",
-    "eslint": "10.15.0",
+    "eslint": "10.17.0",
     "eslint-plugin-security": "4.2.1",
-    "globals": "17.14.0",
+    "globals": "17.15.0",
     "typescript": "7.0.2"
   },
   "overrides": {

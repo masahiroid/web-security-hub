@@ -1,5 +1,5 @@
 {
-  "appVersion": "6.3.1",
+  "appVersion": "6.3.2",
   "viewport": {
     "width": 1440,
     "height": 1000
@@ -420,25 +420,25 @@
       "lang": "ja",
       "stage": "07-baseline",
       "status": "完了 (すべてPASS)",
-      "sessionId": "session-20261018124058"
+      "sessionId": "session-20261220061810"
     },
     {
       "lang": "ja",
       "stage": "08-unchanged",
       "status": "完了 (すべてPASS)",
-      "sessionId": "session-20261018124058"
+      "sessionId": "session-20261220061810"
     },
     {
       "lang": "ja",
       "stage": "09-changed",
       "status": "完了 (差分あり / exit=1)",
-      "sessionId": "session-20261018124058"
+      "sessionId": "session-20261220061810"
     },
     {
       "lang": "ja",
       "stage": "10-fixed",
       "status": "完了 (すべてPASS)",
-      "sessionId": "session-20261018124058"
+      "sessionId": "session-20261220061810"
     },
     {
       "lang": "en",
@@ -449,27 +449,27 @@
       "lang": "en",
       "stage": "07-baseline",
       "status": "Complete (all PASS)",
-      "sessionId": "session-20261018124202"
+      "sessionId": "session-20261220061913"
     },
     {
       "lang": "en",
       "stage": "08-unchanged",
       "status": "Complete (all PASS)",
-      "sessionId": "session-20261018124202"
+      "sessionId": "session-20261220061913"
     },
     {
       "lang": "en",
       "stage": "09-changed",
       "status": "Complete (differences / exit=1)",
-      "sessionId": "session-20261018124202"
+      "sessionId": "session-20261220061913"
     },
     {
       "lang": "en",
       "stage": "10-fixed",
       "status": "Complete (all PASS)",
-      "sessionId": "session-20261018124202"
+      "sessionId": "session-20261220061913"
     }
   ],
-  "browser": "151.0.7922.34",
-  "capturedAt": "2026-10-18T12:43:02.386Z"
+  "browser": "161.0.8219.4",
+  "capturedAt": "2026-12-20T06:20:14.018Z"
 }

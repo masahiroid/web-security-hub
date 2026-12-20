@@ -21,7 +21,7 @@ References: [extract-zip symlink traversal](https://github.com/advisories/GHSA-j
 
 Do not disclose vulnerabilities, credentials or private scan reports in public issues. Use GitHub's private reporting form (enabled for this repository):
 
-https://github.com/masahiroid/web-security-hub/security/advisories/new
+https://github.com/antennefrance/web-security-hub/security/advisories/new
 
 Include the affected version, OS and Node.js version, a description of impact and minimal reproduction steps with synthetic data. GitHub restricts private reports to the reporter, maintainers and invited collaborators until publication. Never include real customer credentials or unrelated private data.
 

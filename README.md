@@ -1,31 +1,39 @@
 # Web Security Hub 
 
-[![Release](https://img.shields.io/github/v/release/masahiroid/web-security-hub?filter=desktop-v*&label=release)](https://github.com/masahiroid/web-security-hub/releases/latest)
-[![Windows installer CI](https://github.com/masahiroid/web-security-hub/actions/workflows/windows-installer.yml/badge.svg?branch=main)](https://github.com/masahiroid/web-security-hub/actions/workflows/windows-installer.yml?query=branch%3Amain)
-[![License: Apache-2.0](https://img.shields.io/github/license/masahiroid/web-security-hub)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/antennefrance/web-security-hub?filter=desktop-v*&label=release)](https://github.com/antennefrance/web-security-hub/releases/latest)
+[![Windows installer CI](https://github.com/antennefrance/web-security-hub/actions/workflows/windows-installer.yml/badge.svg?branch=main)](https://github.com/antennefrance/web-security-hub/actions/workflows/windows-installer.yml?query=branch%3Amain)
+[![License: Apache-2.0](https://img.shields.io/github/license/antennefrance/web-security-hub)](LICENSE)
 [![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.23122939-blue)](https://doi.org/10.5281/zenodo.23122939)
 
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/15681/badge)](https://www.bestpractices.dev/projects/15681)
 [![Website: TIP](https://img.shields.io/badge/website-TIP-0F766E)](https://tip.co.jp/en/web-security-hub/)
 [![Contributions welcome](https://img.shields.io/badge/contributions-welcome-2563EB)](CONTRIBUTING.md)
 
-[![Release asset downloads](https://img.shields.io/github/downloads/masahiroid/web-security-hub/total?label=asset%20downloads)](https://github.com/masahiroid/web-security-hub/releases)
-[![macOS Apple Silicon](https://img.shields.io/badge/macOS-Apple%20Silicon-000000?logo=apple)](https://github.com/masahiroid/web-security-hub/releases/latest)
-[![Windows x64](https://img.shields.io/badge/Windows-x64-0078D4)](https://github.com/masahiroid/web-security-hub/releases/latest)
+[![Release asset downloads](https://img.shields.io/github/downloads/antennefrance/web-security-hub/total?label=asset%20downloads)](https://github.com/antennefrance/web-security-hub/releases)
+[![macOS Apple Silicon](https://img.shields.io/badge/macOS-Apple%20Silicon-000000?logo=apple)](https://github.com/antennefrance/web-security-hub/releases/latest)
+[![Windows x64](https://img.shields.io/badge/Windows-x64-0078D4)](https://github.com/antennefrance/web-security-hub/releases/latest)
 [![Documentation: English / Japanese](https://img.shields.io/badge/docs-English%20%2F%20Japanese-0F766E)](docs/training/README.md)
 
 [日本語の README](README.ja.md)
 
 Web Security Hub is a locally run web-security assessment and form-regression testing tool aligned with OWASP risk categories. Test-case values are generated using deterministic, rule-based logic. An optional AI review adapter can review displayed SAST findings after explicit user authorization; it is not part of test-case generation or scanning.
 
+## Why Web Security Hub
+
+- **Runs entirely on your machine.** Scans, test data and reports stay local; nothing is sent to a cloud service unless you explicitly allow the optional AI review.
+- **One workspace for the whole check.** Crawl a site, generate and replay form tests, run OWASP-aligned dynamic and static scans, and compare baseline, changed and fixed versions.
+- **Evidence you can act on.** Findings link to source and route, export as SARIF and OpenVEX drafts, and an MCP server lets AI assistants read results with your permission.
+
+![Dynamic scan results for a changed site](docs/training/images/en/12-dast-changed.png)
+
 ## Download the application
 
 | Platform | Installer | Status |
 |---|---|---|
-| macOS / Apple Silicon | [Download DMG](https://github.com/masahiroid/web-security-hub/releases/download/desktop-v6.3.1/Web-Security-Hub_6.3.1_macos_arm64.dmg) | Developer ID signed and Apple notarized |
-| Windows / x64 | [Download setup](https://github.com/masahiroid/web-security-hub/releases/download/desktop-v6.3.1/Web-Security-Hub_6.3.1_windows_x64_setup.exe) | Unsigned |
+| macOS / Apple Silicon | [Download DMG](https://github.com/antennefrance/web-security-hub/releases/download/desktop-v6.3.2/Web-Security-Hub_6.3.2_macos_arm64.dmg) | Developer ID signed and Apple notarized |
+| Windows / x64 | [Download setup](https://github.com/antennefrance/web-security-hub/releases/download/desktop-v6.3.2/Web-Security-Hub_6.3.2_windows_x64_setup.exe) | Unsigned |
 
-[Release files and SHA-256 checksums](https://github.com/masahiroid/web-security-hub/releases/tag/desktop-v6.3.1). Use the source edition on Intel Macs or Linux.
+[Release files and SHA-256 checksums](https://github.com/antennefrance/web-security-hub/releases/tag/desktop-v6.3.2). Use the source edition on Intel Macs or Linux.
 
 ## Desktop and double-click startup
 

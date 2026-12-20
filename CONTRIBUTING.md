@@ -4,7 +4,7 @@ Thank you for your interest in contributing. Bug reports, enhancement requests, 
 
 ## Reporting bugs and requesting enhancements
 
-Use GitHub Issues: https://github.com/masahiroid/web-security-hub/issues
+Use GitHub Issues: https://github.com/antennefrance/web-security-hub/issues
 
 Please include the version, your OS, the steps to reproduce, and what you expected to happen. Do not report security vulnerabilities in public issues; follow [SECURITY.md](SECURITY.md) instead.
 

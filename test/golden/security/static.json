@@ -70,7 +70,7 @@
         "tool": {
           "driver": {
             "name": "Web Security Hub SAST",
-            "informationUri": "https://github.com/masahiroid/web-security-hub",
+            "informationUri": "https://github.com/antennefrance/web-security-hub",
             "rules": [
               {
                 "id": "SAST-DANGEROUS-EVAL",
@@ -154,7 +154,7 @@
         "tool": {
           "driver": {
             "name": "Web Security Hub SAST",
-            "informationUri": "https://github.com/masahiroid/web-security-hub",
+            "informationUri": "https://github.com/antennefrance/web-security-hub",
             "rules": [
               {
                 "id": "R<1>",
