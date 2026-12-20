@@ -86,6 +86,43 @@ CLI で許可済みの対象をパッシブ診断する場合:
 npm run dynamic-scan -- https://staging.example.com/
 ```
 
+## CI での静的解析（GitHub Action）
+
+push のたびにリポジトリを検査し、結果を GitHub のコードスキャン画面で確認できます。検査はワークフローの中で実行され、ソースコードを外部サービスへ送信しません。
+
+```yaml
+name: Web Security Hub
+on: [push, pull_request]
+permissions:
+  contents: read
+  security-events: write
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: antennefrance/web-security-hub@v6.4.0
+        with:
+          path: .          # 検査するフォルダー
+          fail-on: high    # critical, high, medium, low, info, none
+```
+
+| 入力 | 既定値 | 意味 |
+|---|---|---|
+| `path` | `.` | 検査するフォルダー（リポジトリのルートからの相対パス） |
+| `fail-on` | `high` | この重大度以上の指摘があればジョブを失敗にします。`none` は失敗にしません |
+| `sarif-file` | `web-security-hub.sarif` | SARIF レポートの出力先 |
+| `upload` | `true` | レポートをコードスキャンへアップロードします（`security-events: write` が必要） |
+
+ソース版では、同じ検査を手元で実行できます。
+
+```sh
+npm run build:verifier
+npm run static-scan -- ./src --sarif report.sarif --markdown report.md --fail-on high
+```
+
+終了コード：0＝`--fail-on` 以上の指摘なし、1＝指摘あり、2＝エラー。
+
 ## 検証機能
 
 いずれも、内蔵サンプルまたは明示的に許可したローカル対象に対して実行し、結果は非公開のJSONとHTMLとしてこの端末に保存します。日英の画像付きガイドがあります。
