@@ -5,7 +5,7 @@ import type { SeveritySummary } from './owasp';
 /** Persists and renders static-analysis reports (JSON, Markdown, HTML, SARIF). */
 
 const REPORT_URL_PREFIX = '/api/security/static-scans';
-const TOOL_INFORMATION_URI = 'https://github.com/masahiroid/web-security-hub';
+const TOOL_INFORMATION_URI = 'https://github.com/antennefrance/web-security-hub';
 const SARIF_SCHEMA = 'https://json.schemastore.org/sarif-2.1.0.json';
 
 export interface ReportFinding {
