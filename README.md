@@ -18,6 +18,14 @@
 
 Web Security Hub is a locally run web-security assessment and form-regression testing tool aligned with OWASP risk categories. Test-case values are generated using deterministic, rule-based logic. An optional AI review adapter can review displayed SAST findings after explicit user authorization; it is not part of test-case generation or scanning.
 
+## Why Web Security Hub
+
+- **Runs entirely on your machine.** Scans, test data and reports stay local; nothing is sent to a cloud service unless you explicitly allow the optional AI review.
+- **One workspace for the whole check.** Crawl a site, generate and replay form tests, run OWASP-aligned dynamic and static scans, and compare baseline, changed and fixed versions.
+- **Evidence you can act on.** Findings link to source and route, export as SARIF and OpenVEX drafts, and an MCP server lets AI assistants read results with your permission.
+
+![Replay comparing a changed site with its baseline](docs/training/images/en/09-changed.png)
+
 ## Download the application
 
 | Platform | Installer | Status |

@@ -17,12 +17,22 @@ const REASONS: Record<string, readonly [string, string]> = {
 };
 function record(value: unknown): value is Record<string, unknown> { return Boolean(value) && typeof value === 'object' && !Array.isArray(value); }
 function paragraph(parent: HTMLElement, text: string): void { const p = document.createElement('p'); p.textContent = text; parent.append(p); }
-export function sastFindingText(item: unknown, field: 'title' | 'evidence' | 'remediation', translate: (key: string) => string): string {
+type FindingField = 'title' | 'evidence' | 'remediation';
+type Translate = (key: string, values?: Record<string, string | number>) => string;
+/** Built-in SAST rules and passive DAST checks have fixed ids; show their text in the interface language. */
+export function findingText(item: unknown, field: FindingField, translate: Translate): string {
   if (!record(item)) return '';
   const fallback = typeof item[field] === 'string' ? item[field] : '';
-  if (typeof item.ruleId !== 'string' || !item.ruleId.startsWith('SAST-')) return fallback;
-  const key = `sast.${item.ruleId}.${field}`; const text = translate(key); return text === key ? fallback : text;
+  let key: string | undefined;
+  if (typeof item.ruleId === 'string' && item.ruleId.startsWith('SAST-')) key = `sast.${item.ruleId}.${field}`;
+  else if (typeof item.id === 'string' && /^DAST-[A-Z-]+$/.test(item.id)) key = `dast.${item.id}.${field}`;
+  if (!key) return fallback;
+  const count = typeof item.count === 'number' && Number.isInteger(item.count) && item.count >= 0 ? item.count : undefined;
+  if (key.endsWith('.evidence') && /\{count\}/.test(translate(key)) && count === undefined) return fallback;
+  const text = translate(key, count === undefined ? {} : { count });
+  return text === key ? fallback : text;
 }
+export function sastFindingText(item: unknown, field: FindingField, translate: Translate): string { return findingText(item, field, translate); }
 /** Build metadata with DOM text nodes; scanned paths never become HTML or links. */
 export function renderSastMetadata(item: unknown, language: string, context: 'analysis' | 'binding' = 'analysis'): string {
   if (!record(item) || typeof item.findingInstanceId !== 'string' || !/^sast-[a-f0-9]{64}$/.test(item.findingInstanceId) || typeof item.sourceDigest !== 'string' || !/^[a-f0-9]{64}$/.test(item.sourceDigest) || !record(item.routeMapping)) return '';

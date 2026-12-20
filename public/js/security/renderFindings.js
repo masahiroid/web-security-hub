@@ -1,10 +1,10 @@
 import { t } from '../i18n.js';
-import { renderSastMetadata, sastFindingText } from '../../generated/security/sastMetadata.js';
+import { renderSastMetadata, findingText } from '../../generated/security/sastMetadata.js';
 export function escapeHtml(value) {
   return String(value).replace(/[&<>'"]/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[char]));
 }
 function renderFinding(finding, columnCount) {
-  const row = `<tr><td><span class="severity ${escapeHtml(finding.severity)}">${escapeHtml(finding.severity)}</span></td><td>${escapeHtml(sastFindingText(finding, 'title', t))}</td><td><a href="${escapeHtml(finding.owasp.url)}" target="_blank" rel="noopener">${escapeHtml(finding.owasp.id)}</a><br><span class="hint">${escapeHtml(finding.owasp.name)}</span></td><td><code>${escapeHtml(finding.location)}</code></td><td>${escapeHtml(sastFindingText(finding, 'evidence', t))}<br><span class="hint">${t('findings.fix')}: ${escapeHtml(sastFindingText(finding, 'remediation', t))}</span></td></tr>`;
+  const row = `<tr><td><span class="severity ${escapeHtml(finding.severity)}">${escapeHtml(finding.severity)}</span></td><td>${escapeHtml(findingText(finding, 'title', t))}</td><td><a href="${escapeHtml(finding.owasp.url)}" target="_blank" rel="noopener">${escapeHtml(finding.owasp.id)}</a><br><span class="hint">${escapeHtml(finding.owasp.name)}</span></td><td><code>${escapeHtml(finding.location)}</code></td><td>${escapeHtml(findingText(finding, 'evidence', t))}<br><span class="hint">${t('findings.fix')}: ${escapeHtml(findingText(finding, 'remediation', t))}</span></td></tr>`;
   const metadata = renderSastMetadata(finding, document.documentElement.lang);
   return row + (metadata ? `<tr class="sast-meta-row"><td colspan="${columnCount}">${metadata}</td></tr>` : '');
 }

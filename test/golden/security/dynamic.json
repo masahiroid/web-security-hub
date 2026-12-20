@@ -136,7 +136,8 @@
         },
         "location": "<origin>/",
         "evidence": "1 件の HTTP リソースを検出しました。",
-        "remediation": "すべてのサブリソースを HTTPS にしてください。"
+        "remediation": "すべてのサブリソースを HTTPS にしてください。",
+        "count": 1
       },
       {
         "id": "DAST-INLINE-SCRIPT",
@@ -149,7 +150,8 @@
         },
         "location": "<origin>/",
         "evidence": "1 個のインラインイベント属性を検出しました。",
-        "remediation": "CSP 導入時は外部スクリプトへ移行し、入力を安全に扱ってください。"
+        "remediation": "CSP 導入時は外部スクリプトへ移行し、入力を安全に扱ってください。",
+        "count": 1
       },
       {
         "id": "DAST-HEADER-CONTENT-SECURITY-POLICY",
@@ -566,7 +568,8 @@
         },
         "location": "<origin>/login",
         "evidence": "2 個のフォームを発見。安全のため送信・認証回避・負荷試験は実行していません。",
-        "remediation": "本番以外の許可済み環境で、必要に応じて専用の侵入テストを実施してください。"
+        "remediation": "本番以外の許可済み環境で、必要に応じて専用の侵入テストを実施してください。",
+        "count": 2
       }
     ],
     "summary": {

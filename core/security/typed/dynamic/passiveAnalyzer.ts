@@ -40,16 +40,16 @@ export async function analyzeDocument(page: Page, url: string): Promise<Finding[
     passwordForms: [...document.forms].filter((f) => f.querySelector('input[type=password]')).map((f) => ({ action: f.action || location.href, method: (f.method || 'get').toLowerCase(), csrf: Boolean(f.querySelector('input[type=hidden][name*=csrf i],input[type=hidden][name*=token i]')) })),
     inlineHandlers: document.querySelectorAll('[onclick],[onload],[onerror]').length,
   }));
-  if (issues.mixed.length) findings.push(finding({ id: 'DAST-MIXED-CONTENT', title: 'Mixed Content', severity: 'medium', owasp: 'A02', location: url, evidence: `${issues.mixed.length} 件の HTTP リソースを検出しました。`, remediation: 'すべてのサブリソースを HTTPS にしてください。' }));
+  if (issues.mixed.length) findings.push(finding({ id: 'DAST-MIXED-CONTENT', title: 'Mixed Content', severity: 'medium', owasp: 'A02', location: url, evidence: `${issues.mixed.length} 件の HTTP リソースを検出しました。`, remediation: 'すべてのサブリソースを HTTPS にしてください。', count: issues.mixed.length }));
   for (const form of issues.passwordForms) {
     if (form.method === 'get') findings.push(finding({ id: 'DAST-PASSWORD-GET', title: 'パスワードフォームが GET を使用', severity: 'high', owasp: 'A07', location: form.action, evidence: 'password input を含む form の method が GET です。', remediation: '認証情報を URL に載せず POST を使用してください。' }));
     if (!form.csrf) findings.push(finding({ id: 'DAST-CSRF-INDICATOR', title: '認証フォームの CSRF 対策を確認してください', severity: 'low', owasp: 'A01', location: form.action, evidence: '一般的な CSRF/token hidden input を検出できませんでした。', remediation: 'サーバー側の CSRF トークン検証を確認してください（これは要手動確認です）。' }));
   }
-  if (issues.inlineHandlers) findings.push(finding({ id: 'DAST-INLINE-SCRIPT', title: 'インラインイベントハンドラー', severity: 'info', owasp: 'A03', location: url, evidence: `${issues.inlineHandlers} 個のインラインイベント属性を検出しました。`, remediation: 'CSP 導入時は外部スクリプトへ移行し、入力を安全に扱ってください。' }));
+  if (issues.inlineHandlers) findings.push(finding({ id: 'DAST-INLINE-SCRIPT', title: 'インラインイベントハンドラー', severity: 'info', owasp: 'A03', location: url, evidence: `${issues.inlineHandlers} 個のインラインイベント属性を検出しました。`, remediation: 'CSP 導入時は外部スクリプトへ移行し、入力を安全に扱ってください。', count: issues.inlineHandlers }));
   return findings;
 }
 
 export async function analyzeSafeActiveNotice(page: Page, url: string): Promise<Finding[]> {
   const count = await page.locator('form').count();
-  return count ? [finding({ id: 'DAST-ACTIVE-NOTICE', title: '安全モードのアクティブ検査', severity: 'info', owasp: 'A03', location: url, evidence: `${count} 個のフォームを発見。安全のため送信・認証回避・負荷試験は実行していません。`, remediation: '本番以外の許可済み環境で、必要に応じて専用の侵入テストを実施してください。' })] : [];
+  return count ? [finding({ id: 'DAST-ACTIVE-NOTICE', title: '安全モードのアクティブ検査', severity: 'info', owasp: 'A03', location: url, evidence: `${count} 個のフォームを発見。安全のため送信・認証回避・負荷試験は実行していません。`, remediation: '本番以外の許可済み環境で、必要に応じて専用の侵入テストを実施してください。', count })] : [];
 }
