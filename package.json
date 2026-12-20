@@ -1,6 +1,6 @@
 {
   "name": "web-security-hub",
-  "version": "6.4.0",
+  "version": "6.5.0",
   "private": true,
   "license": "Apache-2.0",
   "description": "Web Security Hub — OWASP-aligned dynamic web scanning and local static analysis.",
@@ -12,7 +12,7 @@
     "start": "node server/index.js",
     "test": "node --test",
     "postinstall": "playwright install chromium firefox webkit || true",
-    "dynamic-scan": "node core/cli/securityScan.js",
+    "dynamic-scan": "node core/cli/dynamicScan.js",
     "autoflow": "node core/cli/autoflow.js",
     "replay": "node core/cli/replay.js",
     "training:start": "node training/sample-site/server.js",

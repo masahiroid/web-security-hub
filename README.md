@@ -21,6 +21,7 @@ Web Security Hub is a locally run web-security assessment and form-regression te
 ## Why Web Security Hub
 
 - **Runs entirely on your machine.** Scans, test data and reports stay local; nothing is sent to a cloud service unless you explicitly allow the optional AI review.
+- **ZAP rules where ZAP cannot crawl alone.** A real browser signs in, follows SPAs and multi-step business flows, and feeds that traffic to ZAP's established Passive and Active Scan Rules — on the desktop or in CI.
 - **One workspace for the whole check.** Crawl a site, generate and replay form tests, run OWASP-aligned dynamic and static scans, and compare baseline, changed and fixed versions.
 - **Evidence you can act on.** Findings link to source and route, export as SARIF and OpenVEX drafts, and an MCP server lets AI assistants read results with your permission.
 
@@ -30,10 +31,10 @@ Web Security Hub is a locally run web-security assessment and form-regression te
 
 | Platform | Installer | Status |
 |---|---|---|
-| macOS / Apple Silicon | [Download DMG](https://github.com/antennefrance/web-security-hub/releases/download/desktop-v6.4.0/Web-Security-Hub_6.4.0_macos_arm64.dmg) | Developer ID signed and Apple notarized |
-| Windows / x64 | [Download setup](https://github.com/antennefrance/web-security-hub/releases/download/desktop-v6.4.0/Web-Security-Hub_6.4.0_windows_x64_setup.exe) | Unsigned |
+| macOS / Apple Silicon | [Download DMG](https://github.com/antennefrance/web-security-hub/releases/download/desktop-v6.5.0/Web-Security-Hub_6.5.0_macos_arm64.dmg) | Developer ID signed and Apple notarized |
+| Windows / x64 | [Download setup](https://github.com/antennefrance/web-security-hub/releases/download/desktop-v6.5.0/Web-Security-Hub_6.5.0_windows_x64_setup.exe) | Unsigned |
 
-[Release files and SHA-256 checksums](https://github.com/antennefrance/web-security-hub/releases/tag/desktop-v6.4.0). Use the source edition on Intel Macs or Linux.
+[Release files and SHA-256 checksums](https://github.com/antennefrance/web-security-hub/releases/tag/desktop-v6.5.0). Use the source edition on Intel Macs or Linux.
 
 ## Desktop and double-click startup
 
@@ -80,11 +81,7 @@ Open `http://localhost:4173`.
 
 Every finding includes severity, an OWASP category, evidence, and remediation guidance. Automated findings support human review; they do not prove a vulnerability or guarantee security.
 
-To passively assess an authorized target from the CLI:
-
-```sh
-npm run dynamic-scan -- https://staging.example.com/
-```
+To assess an authorized target from the command line or CI, see [Dynamic scan in CI (ZAP)](#dynamic-scan-in-ci-zap).
 
 ## Static analysis in CI (GitHub Action)
 
@@ -101,7 +98,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: antennefrance/web-security-hub@v6.4.0
+      - uses: antennefrance/web-security-hub@v6.5.0
         with:
           path: .          # folder to scan
           fail-on: high    # critical, high, medium, low, info or none
@@ -122,6 +119,33 @@ npm run static-scan -- ./src --sarif report.sarif --markdown report.md --fail-on
 ```
 
 Exit codes: 0 no findings at or above `--fail-on`, 1 such findings exist, 2 error.
+
+## Dynamic scan in CI (ZAP)
+
+Check a deployed staging site after every release. A real browser crawls the site, optionally through ZAP, and the command writes reports and sets the exit code for your pipeline. Scan only systems you own or are explicitly authorized to test.
+
+```sh
+npm run build:verifier
+# Passive: the browser only reads pages
+npm run dynamic-scan -- https://staging.example.com/ --json dynamic.json --markdown dynamic.md --fail-on high
+
+# Through ZAP (start it with docker compose -f docker-compose.zap.yml up -d)
+npm run dynamic-scan -- https://staging.example.com/ --zap-url http://127.0.0.1:8090 --zap-proxy http://127.0.0.1:8090 --json dynamic.json
+```
+
+| Option | Meaning |
+|---|---|
+| `--json`, `--markdown` | Write the report; the Markdown fits a GitHub job summary |
+| `--fail-on` | Exit with 1 when findings at or above this severity exist (default `high`; `none` never fails) |
+| `--max-pages`, `--max-depth` | Limit the crawl (up to 500 pages and depth 10) |
+| `--scenario <file>` | JSON scenario for login and business flows, as in the interface |
+| `--zap-url`, `--zap-proxy` | ZAP API and proxy addresses; an API key is read from `WSH_ZAP_API_KEY` |
+| `--zap-wait-minutes` | How long to wait for a ZAP Active Scan (1–30 minutes) |
+| `--active --confirm-authorized` | Send test requests and, with ZAP, run an Active Scan. Use staging, not production |
+| `--baseline <previous.json>` | List new and resolved findings compared with an earlier `--json` report |
+| `--fail-on-new-only` | With `--baseline`, fail only on new findings |
+
+Exit codes: 0 no findings at or above `--fail-on`, 1 such findings exist, 2 error. Findings are leads for review; a run with no findings does not prove the site is safe.
 
 ## Verification workspaces
 

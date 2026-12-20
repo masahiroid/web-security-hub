@@ -21,6 +21,7 @@ OWASP のリスク分類を基準にした、ローカル実行の Web セキュ
 ## Web Security Hub の特長
 
 - **すべて手元のマシンで動きます。** 検査・テストデータ・レポートはローカルに残り、任意の AI レビューを明示的に許可しない限りクラウドへ送信しません。
+- **ZAP だけでは巡回できない画面も、ZAP のルールで検査。** 実際のブラウザがログインし、SPA や複数手順の業務画面をたどった通信を、ZAP の実績あるパッシブ・アクティブ検査ルールに渡します。デスクトップでも CI でも使えます。
 - **検査をひとつの作業画面で。** サイトの巡回、フォームテストの生成と再実行、OWASP に沿った動的・静的検査、基準版・変更版・修正版の比較ができます。
 - **次の行動につながる証拠。** 指摘はソースとルートに対応付けられ、SARIF や OpenVEX 草案として出力できます。MCP サーバーで、許可した範囲だけ AI アシスタントに結果を読ませられます。
 
@@ -30,10 +31,10 @@ OWASP のリスク分類を基準にした、ローカル実行の Web セキュ
 
 | OS | インストーラー | 状態 |
 |---|---|---|
-| macOS / Apple Silicon | [DMG をダウンロード](https://github.com/antennefrance/web-security-hub/releases/download/desktop-v6.4.0/Web-Security-Hub_6.4.0_macos_arm64.dmg) | Developer ID 署名・Apple 公証済み |
-| Windows / x64 | [セットアップをダウンロード](https://github.com/antennefrance/web-security-hub/releases/download/desktop-v6.4.0/Web-Security-Hub_6.4.0_windows_x64_setup.exe) | 未署名 |
+| macOS / Apple Silicon | [DMG をダウンロード](https://github.com/antennefrance/web-security-hub/releases/download/desktop-v6.5.0/Web-Security-Hub_6.5.0_macos_arm64.dmg) | Developer ID 署名・Apple 公証済み |
+| Windows / x64 | [セットアップをダウンロード](https://github.com/antennefrance/web-security-hub/releases/download/desktop-v6.5.0/Web-Security-Hub_6.5.0_windows_x64_setup.exe) | 未署名 |
 
-[配布ファイルと SHA-256](https://github.com/antennefrance/web-security-hub/releases/tag/desktop-v6.4.0)。macOS Intel / Linux はソース版をご利用ください。
+[配布ファイルと SHA-256](https://github.com/antennefrance/web-security-hub/releases/tag/desktop-v6.5.0)。macOS Intel / Linux はソース版をご利用ください。
 
 ## デスクトップ版・ダブルクリック起動
 
@@ -80,11 +81,7 @@ npm start
 
 各検出結果には重要度、OWASP 分類、根拠、修正案を表示します。自動検出はレビューの補助であり、脆弱性の確定や安全性の保証ではありません。
 
-CLI で許可済みの対象をパッシブ診断する場合:
-
-```sh
-npm run dynamic-scan -- https://staging.example.com/
-```
+コマンドラインや CI から許可済みの対象を診断する方法は、[CI での動的診断（ZAP）](#ci-での動的診断zap)を参照してください。
 
 ## CI での静的解析（GitHub Action）
 
@@ -101,7 +98,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: antennefrance/web-security-hub@v6.4.0
+      - uses: antennefrance/web-security-hub@v6.5.0
         with:
           path: .          # 検査するフォルダー
           fail-on: high    # critical, high, medium, low, info, none
@@ -122,6 +119,33 @@ npm run static-scan -- ./src --sarif report.sarif --markdown report.md --fail-on
 ```
 
 終了コード：0＝`--fail-on` 以上の指摘なし、1＝指摘あり、2＝エラー。
+
+## CI での動的診断（ZAP）
+
+リリースのたびに、公開したステージング環境を検査できます。実際のブラウザがサイトを巡回し（必要なら ZAP 経由）、レポートを書き出して、パイプライン用の終了コードを返します。検査は、自分が管理するか明示的に許可を得たシステムに限ってください。
+
+```sh
+npm run build:verifier
+# パッシブ：ブラウザはページを読むだけ
+npm run dynamic-scan -- https://staging.example.com/ --json dynamic.json --markdown dynamic.md --fail-on high
+
+# ZAP 経由（docker compose -f docker-compose.zap.yml up -d で起動）
+npm run dynamic-scan -- https://staging.example.com/ --zap-url http://127.0.0.1:8090 --zap-proxy http://127.0.0.1:8090 --json dynamic.json
+```
+
+| オプション | 意味 |
+|---|---|
+| `--json`、`--markdown` | レポートを書き出す。Markdown は GitHub のジョブサマリーにそのまま使えます |
+| `--fail-on` | この重大度以上の指摘があれば終了コード 1（既定 `high`、`none` は失敗にしない） |
+| `--max-pages`、`--max-depth` | 巡回範囲の上限（最大 500 ページ・深さ 10） |
+| `--scenario <file>` | ログインや業務手順の JSON シナリオ（画面と同じ形式） |
+| `--zap-url`、`--zap-proxy` | ZAP の API とプロキシのアドレス。API キーは `WSH_ZAP_API_KEY` から読みます |
+| `--zap-wait-minutes` | ZAP アクティブスキャンの待ち時間（1〜30 分） |
+| `--active --confirm-authorized` | 検査用のリクエストを送り、ZAP があればアクティブスキャンも行う。本番ではなくステージングで |
+| `--baseline <前回.json>` | 以前の `--json` レポートと比べ、新規と解消済みの指摘を一覧にする |
+| `--fail-on-new-only` | `--baseline` と併用し、新しい指摘だけで失敗にする |
+
+終了コード：0 は `--fail-on` 以上の指摘なし、1 はあり、2 はエラー。指摘は確認の手がかりであり、指摘がなくても安全の証明にはなりません。
 
 ## 検証機能
 

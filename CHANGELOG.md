@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 6.5.0
+
+- `npm run dynamic-scan` is ready for CI: it writes JSON and Markdown reports, can crawl through ZAP (`--zap-url`, `--zap-proxy`), accepts a login or business-flow scenario, and exits with 1 when findings at or above `--fail-on` exist. `--baseline` lists new and resolved findings compared with an earlier report, and `--fail-on-new-only` fails only on new ones. Active testing requires both `--active` and `--confirm-authorized`. The command now prints a one-line summary instead of the full result; use `--json` for the full report.
 
 ## 6.4.0
 
