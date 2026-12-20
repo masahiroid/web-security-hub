@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 6.4.0
+
+- New GitHub Action: add `antennefrance/web-security-hub@v6.4.0` to a workflow to scan your repository on every push and see the findings in GitHub code scanning. The job can fail when findings at or above a chosen severity exist. The scan runs inside your workflow; source code is not sent to another service.
+- New `npm run static-scan` command in the source edition: scan a folder and write SARIF, JSON, Markdown or HTML reports, with an exit code for CI.
+- The README opens with a short animated tour of the interface.
+
 ## 6.3.2
 
 - Dynamic scan findings (missing security headers, HTTP use, cookies, mixed content, password forms, inline event handlers and the safe-mode notice) are now shown in English or French when that interface language is selected. Previously they were always shown in Japanese.
