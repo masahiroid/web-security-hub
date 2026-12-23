@@ -171,6 +171,24 @@ It reports, with an OWASP MASVS group and a concrete fix for each finding:
 
 Use an Ad Hoc or Development build. App Store binaries are encrypted, so text inside them cannot be checked; the report says so. An `.app` from an Xcode archive is signed for development and therefore reports `get-task-allow`; export it for distribution first. ZIP64 archives (larger than 4 GB) are not supported. The command checks what is inside the app, not how its servers respond; use the dynamic scan for the API.
 
+## iOS app dynamic scan (Simulator and ZAP)
+
+Run your app on a booted iOS Simulator while ZAP records and passively scans the traffic between the app and its servers. Use the simulator build (`.app`) your developers provide, or an app already installed on the simulator. Scan only systems you are authorized to test.
+
+```bash
+docker compose -f docker-compose.zap.yml up -d
+npm run mobile-scan -- --device "iPhone 17" --app MyApp.app --scenario login.json \
+  --host api.example.com --system-proxy --json mobile.json --markdown mobile.md
+```
+
+- The command trusts ZAP's root certificate in the simulator, starts a new ZAP session, launches the app with Appium (XCUITest), runs the scenario steps (`tap`, `fill`, `wait`, `waitForSelector`, `swipe`, `screenshot`, `loop`; selectors as in WebdriverIO, for example `~loginButton`), waits for ZAP's passive scan and writes the report.
+- The simulator uses the Mac's network settings. `--system-proxy` points the Mac's HTTP and HTTPS proxy at ZAP for the run and restores the previous setting afterwards, also when the run fails or you press Ctrl+C. Other apps on the Mac also go through ZAP during the run. If macOS refuses the change, `sudo` asks for your password; if restoring fails, the command prints what to run. Without `--system-proxy`, set the proxy yourself.
+- `--host` limits findings to your own servers (subdomains included). A host given with `--host` that ZAP did not see is reported: either certificate pinning rejected ZAP's certificate, or the scenario did not reach that request. The command does not bypass pinning; scan such APIs with a test build without pinning, or with `npm run dynamic-scan`.
+- `--active --confirm-authorized` then runs ZAP's active scan rules against the in-scope sites the app contacted. It needs `--host`, because the simulator also carries other services' traffic, and it sends attack requests: use a staging environment.
+- `--baseline` and `--fail-on-new-only` compare with an earlier `--json` report, as in the dynamic scan.
+
+Requirements: macOS with Xcode and a booted simulator, Docker for ZAP. `--network-service` chooses the network service when the default route cannot be matched to one.
+
 ## Verification workspaces
 
 Each workspace runs against a built-in sample or an explicitly authorized local target, keeps results as private JSON and HTML on your machine, and has an illustrated guide in English and Japanese.
