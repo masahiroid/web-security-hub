@@ -171,6 +171,8 @@ It reports, with an OWASP MASVS group and a concrete fix for each finding:
 
 Use an Ad Hoc or Development build. App Store binaries are encrypted, so text inside them cannot be checked; the report says so. An `.app` from an Xcode archive is signed for development and therefore reports `get-task-allow`; export it for distribution first. ZIP64 archives (larger than 4 GB) are not supported. The command checks what is inside the app, not how its servers respond; use the dynamic scan for the API.
 
+In the desktop app, open **iOS App (IPA)**, enter the absolute path of the `.ipa` file and select **Inspect IPA**. The findings appear in the interface language, and the HTML, Markdown, JSON and SARIF reports are saved for download.
+
 ## iOS app dynamic scan (Simulator and ZAP)
 
 Run your app on a booted iOS Simulator while ZAP records and passively scans the traffic between the app and its servers. Use the simulator build (`.app`) your developers provide, or an app already installed on the simulator. Scan only systems you are authorized to test.

@@ -238,3 +238,51 @@ test('CLI: writes every report format and sets the exit code', () => {
   fs.writeFileSync(noPayload, zip({ 'readme.txt': 'x' }));
   assert.match(run(noPayload).stderr, /Info\.plist/);
 });
+
+test('report store: scans an IPA on disk, saves four reports and rejects paths that are not IPA files', () => {
+  const { createIpaReportStore, IPA_REPORT_FILES } = require('../core/generated/mobile/typed/ipa/ipaReportStore');
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ipa-store-'));
+  try {
+    const ipaPath = path.join(root, 'Fixture.ipa');
+    fs.writeFileSync(ipaPath, dirtyIpa());
+    const store = createIpaReportStore({ reportRoot: path.join(root, 'reports') });
+    const now = new Date('2026-12-23T01:02:03Z');
+    const first = store.scanAndPersist(ipaPath, now);
+    const second = store.scanAndPersist(ipaPath, now);
+    assert.equal(first.report.runId, 'ipa-20261223010203');
+    assert.equal(second.report.runId, 'ipa-20261223010203-2');
+    assert.equal(first.ipa, 'Fixture.ipa');
+    assert.equal(first.app.bundleId, 'jp.example.fixture');
+    for (const file of Object.values(IPA_REPORT_FILES)) assert.ok(fs.existsSync(path.join(root, 'reports', first.report.runId, file)), file);
+    assert.equal(first.report.urls.html, `/api/security/ipa-scans/${first.report.runId}/report.html`);
+    const saved = JSON.parse(fs.readFileSync(path.join(root, 'reports', first.report.runId, IPA_REPORT_FILES.json), 'utf8'));
+    assert.deepEqual(saved.findings.map((item) => item.id), first.findings.map((item) => item.id));
+    assert.throws(() => store.scanAndPersist('Fixture.ipa'), /絶対パス/);
+    assert.throws(() => store.scanAndPersist(path.join(root, 'notes.txt')), /\.ipa/);
+    assert.throws(() => store.scanAndPersist(path.join(root, 'missing.ipa')), /見つかりません/);
+    fs.mkdirSync(path.join(root, 'folder.ipa'));
+    assert.throws(() => store.scanAndPersist(path.join(root, 'folder.ipa')), /見つかりません/);
+  } finally { fs.rmSync(root, { recursive: true, force: true }); }
+});
+
+test('IPA findings carry the values their English and French text needs', async () => {
+  const { pathToFileURL } = require('node:url');
+  const { findingText } = await import(pathToFileURL(path.join(__dirname, '../public/generated/security/sastMetadata.js')).href);
+  const messages = (locale) => JSON.parse(fs.readFileSync(path.join(__dirname, '../public/i18n', `${locale}.json`), 'utf8'));
+  const translator = (dictionary) => (key, values = {}) => (dictionary[key] || key).replace(/\{(\w+)\}/g, (_, name) => String(values[name] ?? `{${name}}`));
+  const findings = scan(dirtyIpa()).findings;
+  for (const locale of ['en', 'fr']) {
+    const translate = translator(messages(locale));
+    for (const item of findings) {
+      for (const field of ['title', 'evidence', 'remediation']) {
+        const shown = findingText(item, field, translate);
+        if (/[\u3040-\u30ff]/.test(item[field])) assert.notEqual(shown, item[field], `${locale} ${item.id} ${field} fell back to the report text`);
+        assert.doesNotMatch(shown, /\{\w+\}|[\u3040-\u30ff]/, `${locale} ${item.id} ${field}`);
+      }
+    }
+  }
+  const en = translator(messages('en'));
+  const aws = findings.find((item) => item.id === 'IPA-SECRET-AWS-KEY');
+  assert.equal(findingText(aws, 'evidence', en), '1 found: AKIA…(20)');
+  assert.equal(findingText({ ...aws, textParams: undefined }, 'evidence', en), aws.evidence);
+});

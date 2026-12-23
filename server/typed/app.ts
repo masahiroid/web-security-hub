@@ -15,6 +15,7 @@ import { createScenarioRecorderRoutes } from './routes/scenarioRecorder';
 import { createSecurityRoutes } from './routes/security';
 import { createSitesRoutes } from './routes/sites';
 import { createStaticReportsRoutes } from './routes/staticReports';
+import { createIpaReportsRoutes } from './routes/ipaReports';
 import { createSystemInfoRoutes } from './routes/systemInfo';
 import { createTestCasesRoutes } from './routes/testCases';
 import { createTestGenerationRoutes } from './routes/testGeneration';
@@ -36,7 +37,7 @@ export function createServerApp(): express.Express {
   app.set('closeVerifier', verifier.close);
   app.use(express.json({ limit: SERVER.jsonLimit }));
   for (const routes of [createSitesRoutes, createSecurityRoutes, createTestGenerationRoutes, createPipelineRoutes, createReplayRoutes, createTestCasesRoutes,
-    createReportRoutes, createAiReviewRoutes, createStaticReportsRoutes, createScenarioRecorderRoutes, createAuthSessionRoutes, createExploreRoutes,
+    createReportRoutes, createAiReviewRoutes, createStaticReportsRoutes, createIpaReportsRoutes, createScenarioRecorderRoutes, createAuthSessionRoutes, createExploreRoutes,
     createMobileRoutes, createSystemInfoRoutes, createControlRoutes]) app.use('/api', routes());
   app.use('/training', express.static(TRAINING_DIRECTORY));
   app.use(express.static(PUBLIC_DIRECTORY));

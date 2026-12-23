@@ -140,6 +140,17 @@ test('static analysis saves reports that are served only for valid run IDs and f
   assert.equal((await get('/api/security/static-scans/sast-20260101000000/report.html')).json.error, 'report not found');
 });
 
+test('IPA inspection rejects missing paths and serves only valid saved report names', async () => {
+  assert.equal((await post('/api/security/ipa-scan', {})).status, 400);
+  const relative = await post('/api/security/ipa-scan', { ipaPath: 'App.ipa' });
+  assert.deepEqual([relative.status, relative.json.error], [400, 'IPA ファイルの絶対パスを指定してください']);
+  const missing = await post('/api/security/ipa-scan', { ipaPath: path.join(DATA, 'missing.ipa') });
+  assert.deepEqual([missing.status, missing.json.error], [400, 'IPA ファイルが見つかりません']);
+  assert.equal((await get('/api/security/ipa-scans/ipa-20260101000000/other.txt')).status, 400);
+  assert.equal((await get('/api/security/ipa-scans/sast-20260101000000/report.html')).status, 400);
+  assert.equal((await get('/api/security/ipa-scans/ipa-20260101000000/report.html')).json.error, 'report not found');
+});
+
 test('sessions: list, table editor, YAML export and regeneration', async () => {
   const dir = path.join(DATA, 'sites', 'demo', '.golden-master', 'session-1');
   fs.mkdirSync(dir, { recursive: true });

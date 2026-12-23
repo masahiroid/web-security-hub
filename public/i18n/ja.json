@@ -49,5 +49,6 @@
   "sast.SAST-SECRET.remediation": "秘密情報を即時ローテーションし、秘密情報ストアまたは環境変数へ移してください。",
   "sast.SAST-TLS-DISABLED.title": "TLS 証明書検証の無効化",
   "sast.SAST-TLS-DISABLED.evidence": "TLS 証明書検証を無効にする設定を検出しました。",
-  "sast.SAST-TLS-DISABLED.remediation": "証明書検証を有効にし、正しい CA を設定してください。"
+  "sast.SAST-TLS-DISABLED.remediation": "証明書検証を有効にし、正しい CA を設定してください。",
+  "nav.ipa": "iOSアプリ（IPA）", "heading.ipa": "iOSアプリ（IPA）検査", "startIpa": "IPA を検査", "label.ipaPath": "検査する IPA ファイルの絶対パス", "help.ipa": "この PC 上の IPA ファイルを読むだけで、アプリの実行や外部への送信は行いません。ATS、URL スキーム、署名の権限、実行ファイルの保護設定、埋め込まれた秘密情報や接続先、同梱ファイルを確認します。", "ipa.app": "アプリ"
 }
