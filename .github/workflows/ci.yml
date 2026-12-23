@@ -113,3 +113,13 @@ jobs:
           npm run -s dynamic-scan -- http://127.0.0.1:4180/ --max-pages 5 \
             --zap-url http://127.0.0.1:8090 --zap-proxy http://127.0.0.1:8090 \
             --baseline dynamic.json --fail-on-new-only --fail-on high
+      - name: Active scan sends test requests to the local training site
+        run: |
+          set +e
+          npm run -s dynamic-scan -- http://127.0.0.1:4180/ --max-pages 5 \
+            --zap-url http://127.0.0.1:8090 --zap-proxy http://127.0.0.1:8090 \
+            --active --confirm-authorized --zap-wait-minutes 8 --json active.json --fail-on none
+          code=$?
+          set -e
+          test "$code" = 0
+          node -e "const r=JSON.parse(require('fs').readFileSync('active.json','utf8'));const z=r.zap||{};console.log('active scan: '+z.requestsSent+' requests, completed '+z.completed);if(!z.activeScan||!(z.requestsSent>0))process.exit(1)"

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Fixed: the ZAP active scan of the dynamic assessment (interface and `npm run dynamic-scan --active`) sent no test requests, because it asked ZAP to scan only an in-scope context that was never defined. It now scans the target URL and the pages below it. Reports also show how many requests the active scan sent (`zap.requestsSent`).
+
 ## 6.5.0
 
 - `npm run dynamic-scan` is ready for CI: it writes JSON and Markdown reports, can crawl through ZAP (`--zap-url`, `--zap-proxy`), accepts a login or business-flow scenario, and exits with 1 when findings at or above `--fail-on` exist. `--baseline` lists new and resolved findings compared with an earlier report, and `--fail-on-new-only` fails only on new ones. Active testing requires both `--active` and `--confirm-authorized`. The command now prints a one-line summary instead of the full result; use `--json` for the full report.

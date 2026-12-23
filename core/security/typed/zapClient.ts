@@ -47,9 +47,18 @@ export class ZapClient {
     return this.get('/JSON/core/view/version/');
   }
 
+  /**
+   * Active-scan the target URL and everything below it (recurse). inScopeOnly stays false: this client
+   * defines no ZAP context, and with inScopeOnly=true ZAP finds nothing in scope and sends no requests.
+   */
   async startActiveScan(targetUrl: string): Promise<unknown> {
-    const data = await this.get('/JSON/ascan/action/scan/', { url: targetUrl, recurse: 'true', inScopeOnly: 'true' });
+    const data = await this.get('/JSON/ascan/action/scan/', { url: targetUrl, recurse: 'true', inScopeOnly: 'false' });
     return data['scan'];
+  }
+
+  /** Number of requests an active scan has sent so far; 0 after completion means nothing was tested. */
+  async activeScanRequestCount(scanId: string): Promise<number> {
+    return list((await this.get('/JSON/ascan/view/messagesIds/', { scanId }))['messagesIds']).length;
   }
 
   async status(scanId: string): Promise<number> {

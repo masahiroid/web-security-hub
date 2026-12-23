@@ -49,7 +49,7 @@
     "/bad-detail?apikey=k",
     "/missing?apikey=k",
     "/JSON/core/view/version/?apikey=k",
-    "/JSON/ascan/action/scan/?url=http://t.test/&recurse=true&inScopeOnly=true&apikey=k",
+    "/JSON/ascan/action/scan/?url=http://t.test/&recurse=true&inScopeOnly=false&apikey=k",
     "/JSON/ascan/view/status/?scanId=7&apikey=k",
     "/JSON/ascan/view/status/?scanId=7&apikey=k",
     "/JSON/core/view/alerts/?baseurl=http://t.test/&start=0&count=9999&apikey=k",

@@ -40,7 +40,9 @@ async function collectZapFindings({ zapClient, targetUrl, allowActiveScan, maxWa
   if (allowActiveScan) {
     const scanId = await zapClient.startActiveScan(targetUrl);
     const scan = await zapClient.waitForScan(String(scanId), { timeoutMs: clamp(maxWaitMs, ZAP_WAIT_MIN_MS, ZAP_WAIT_MAX_MS, ZAP_WAIT_DEFAULT_MS), onProgress });
-    return { findings: zapAlertsToFindings(await zapClient.alerts(targetUrl)), zapInfo: { ...zapInfo, activeScan: true, scanId, ...scan } };
+    const requestsSent = await zapClient.activeScanRequestCount(String(scanId));
+    onProgress(`ZAP active scan: ${requestsSent} requests sent`);
+    return { findings: zapAlertsToFindings(await zapClient.alerts(targetUrl)), zapInfo: { ...zapInfo, activeScan: true, scanId, ...scan, requestsSent } };
   }
   return { findings: zapAlertsToFindings(await zapClient.alerts(targetUrl)), zapInfo };
 }
