@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- New `npm run ipa-scan` command: inspect an iOS app archive (`.ipa`) without its source code. It checks App Transport Security, debuggable builds, binary hardening, embedded credentials, plain-HTTP and staging endpoints, URL schemes and bundled files, gives an OWASP MASVS group and a fix for each finding, writes JSON, Markdown, HTML or SARIF, and sets the exit code for CI. The archive is read locally and is not uploaded.
+
 ## 6.5.0
 
 - `npm run dynamic-scan` is ready for CI: it writes JSON and Markdown reports, can crawl through ZAP (`--zap-url`, `--zap-proxy`), accepts a login or business-flow scenario, and exits with 1 when findings at or above `--fail-on` exist. `--baseline` lists new and resolved findings compared with an earlier report, and `--fail-on-new-only` fails only on new ones. Active testing requires both `--active` and `--confirm-authorized`. The command now prints a one-line summary instead of the full result; use `--json` for the full report.
