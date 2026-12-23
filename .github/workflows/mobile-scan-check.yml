@@ -1,0 +1,49 @@
+# Temporary verification of docs/examples/ios-app-scan.yml on a GitHub macOS runner. Not merged.
+name: mobile-scan check
+on:
+  push:
+    branches: [feature/mobile-ci-example]
+permissions:
+  contents: read
+jobs:
+  simulator:
+    runs-on: macos-15
+    timeout-minutes: 60
+    env:
+      ZAP_PORT: '8090'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm ci && npm run build:verifier
+      - name: Start ZAP
+        run: |
+          brew install --cask zap
+          "/Applications/ZAP.app/Contents/Java/zap.sh" -daemon -host 127.0.0.1 -port "$ZAP_PORT" -config api.disablekey=true > zap.log 2>&1 &
+          for attempt in $(seq 1 90); do curl -fs "http://127.0.0.1:$ZAP_PORT/JSON/core/view/version/" && exit 0; sleep 2; done
+          cat zap.log; exit 1
+      - name: Boot a simulator
+        run: |
+          DEVICE=$(xcrun simctl list devices available -j | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const all=Object.entries(JSON.parse(s).devices).filter(([r])=>r.includes("iOS")).flatMap(([,d])=>d);const phone=all.reverse().find(d=>d.name.startsWith("iPhone"));console.log(phone.name)})')
+          echo "DEVICE=$DEVICE" >> "$GITHUB_ENV"
+          xcrun simctl boot "$DEVICE"
+          xcrun simctl bootstatus "$DEVICE"
+      - name: Scan Safari traffic with the system proxy
+        run: |
+          printf '%s' '[{"action":"loop","times":9,"steps":[{"action":"wait","value":10000}]}]' > scenario.json
+          ( sleep 90; xcrun simctl openurl booted https://example.com/ ) &
+          networksetup -listallnetworkservices
+          npm run mobile-scan -- --device "$DEVICE" --bundle-id com.apple.mobilesafari --scenario scenario.json --host example.com \
+            --zap-url "http://127.0.0.1:$ZAP_PORT" --zap-proxy "http://127.0.0.1:$ZAP_PORT" --system-proxy \
+            --json mobile.json --markdown mobile.md --fail-on none
+          cat mobile.md
+          echo "--- proxy after run"; networksetup -getwebproxy Ethernet || true; scutil --proxy
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: mobile-scan-check
+          path: |
+            mobile.json
+            mobile.md
+            zap.log
