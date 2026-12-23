@@ -70,9 +70,15 @@ const SENSITIVE_FILES: readonly { pattern: RegExp; id: string; title: string; se
   { pattern: /\.(?:sqlite|sqlite3|db|realm)$/i, id: 'IPA-FILE-DATABASE', title: 'データベースファイルが同梱されています', severity: 'info', masvs: MASVS.STORAGE, remediation: '初期データとして意図したものか確認し、個人情報やテスト用の資格情報が入っていないことを確かめてください。' },
 ];
 
+/** Bundled file names listed in a sensitive-file finding. */
+const FILE_EVIDENCE_SAMPLES = 5;
+
 const INSECURE_TLS_VERSIONS = new Set(['TLSv1.0', 'TLSv1.1']);
 
-function mobileFinding(input: { id: string; title: string; severity: string; owasp: string; masvs: MasvsReference; location: string; evidence: string; remediation: string; [extra: string]: unknown }): Finding {
+/** Values that fill the {placeholders} of a finding's translated title, evidence and remediation in the desktop UI. */
+export type TextParams = Readonly<Record<string, string | number>>;
+
+function mobileFinding(input: { id: string; title: string; severity: string; owasp: string; masvs: MasvsReference; location: string; evidence: string; remediation: string; textParams?: TextParams; [extra: string]: unknown }): Finding {
   const { masvs, ...rest } = input;
   return finding({ ...rest, masvs: { id: masvs.id, url: masvs.url } });
 }
@@ -89,9 +95,18 @@ function mask(secret: string): string {
   return `${secret.slice(0, 4)}…（${secret.length} 文字）`;
 }
 
+/** Language-neutral mask for translated text: the first four characters and the length. */
+function maskNeutral(secret: string): string {
+  return `${secret.slice(0, 4)}…(${secret.length})`;
+}
+
+function shownSamples(values: Iterable<string>, limit: number): string {
+  return [...new Set(values)].slice(0, limit).join(', ');
+}
+
 function samples(values: Iterable<string>, limit: number): string {
   const unique = [...new Set(values)];
-  const shown = unique.slice(0, limit).join(', ');
+  const shown = shownSamples(unique, limit);
   return unique.length > limit ? `${shown} ほか ${unique.length - limit} 件` : shown;
 }
 
@@ -112,11 +127,11 @@ export function transportSecurityFindings(facts: IpaFacts): Finding[] {
     if (!exception) continue;
     const where = `${location} › NSExceptionDomains › ${domain}`;
     if (bool(exception.NSExceptionAllowsInsecureHTTPLoads) || bool(exception.NSThirdPartyExceptionAllowsInsecureHTTPLoads)) {
-      out.push(mobileFinding({ id: 'IPA-ATS-INSECURE-DOMAIN', title: '特定ドメインへの HTTP 通信を許可しています', severity: 'medium', owasp: 'A02', masvs: MASVS.NETWORK, location: where, evidence: `${domain} に対して平文 HTTP が許可されています${bool(exception.NSIncludesSubdomains) ? '（サブドメインを含む）' : ''}。`, remediation: `${domain} を HTTPS に移行し、例外を削除してください。` }));
+      out.push(mobileFinding({ id: 'IPA-ATS-INSECURE-DOMAIN', title: '特定ドメインへの HTTP 通信を許可しています', severity: 'medium', owasp: 'A02', masvs: MASVS.NETWORK, location: where, evidence: `${domain} に対して平文 HTTP が許可されています${bool(exception.NSIncludesSubdomains) ? '（サブドメインを含む）' : ''}。`, remediation: `${domain} を HTTPS に移行し、例外を削除してください。`, textParams: { domain, target: bool(exception.NSIncludesSubdomains) ? `*.${domain}` : domain } }));
     }
     const minimum = exception.NSExceptionMinimumTLSVersion ?? exception.NSThirdPartyExceptionMinimumTLSVersion;
     if (typeof minimum === 'string' && INSECURE_TLS_VERSIONS.has(minimum)) {
-      out.push(mobileFinding({ id: 'IPA-ATS-WEAK-TLS', title: '古い TLS を許可しています', severity: 'medium', owasp: 'A02', masvs: MASVS.NETWORK, location: where, evidence: `${domain} の最低 TLS が ${minimum} です。`, remediation: 'サーバーを TLS 1.2 以上に対応させ、NSExceptionMinimumTLSVersion を削除してください。' }));
+      out.push(mobileFinding({ id: 'IPA-ATS-WEAK-TLS', title: '古い TLS を許可しています', severity: 'medium', owasp: 'A02', masvs: MASVS.NETWORK, location: where, evidence: `${domain} の最低 TLS が ${minimum} です。`, remediation: 'サーバーを TLS 1.2 以上に対応させ、NSExceptionMinimumTLSVersion を削除してください。', textParams: { domain, minimum } }));
     }
   }
   return out;
@@ -133,7 +148,7 @@ export function platformFindings(facts: IpaFacts): Finding[] {
     }
   }
   if (schemes.length) {
-    out.push(mobileFinding({ id: 'IPA-URL-SCHEME', title: 'カスタム URL スキームを登録しています', severity: 'info', owasp: 'A01', masvs: MASVS.PLATFORM, location: `${facts.infoPlistPath} › CFBundleURLTypes`, evidence: `スキーム: ${schemes.join(', ')}。他のアプリも同じスキームを登録できます。`, remediation: 'ログインのコールバックや決済結果の受け取りには Universal Links を使ってください。URL から受け取る値は必ず検証し、画面遷移や処理の実行前に認証状態を確認してください。', schemes }));
+    out.push(mobileFinding({ id: 'IPA-URL-SCHEME', title: 'カスタム URL スキームを登録しています', severity: 'info', owasp: 'A01', masvs: MASVS.PLATFORM, location: `${facts.infoPlistPath} › CFBundleURLTypes`, evidence: `スキーム: ${schemes.join(', ')}。他のアプリも同じスキームを登録できます。`, remediation: 'ログインのコールバックや決済結果の受け取りには Universal Links を使ってください。URL から受け取る値は必ず検証し、画面遷移や処理の実行前に認証状態を確認してください。', schemes, textParams: { schemes: schemes.join(', ') } }));
   }
   if (bool(facts.infoPlist.UIFileSharingEnabled)) {
     out.push(mobileFinding({ id: 'IPA-FILE-SHARING', title: 'Documents フォルダを共有しています', severity: 'low', owasp: 'A01', masvs: MASVS.STORAGE, location: `${facts.infoPlistPath} › UIFileSharingEnabled`, evidence: 'UIFileSharingEnabled が true です。PC の Finder やファイルアプリから Documents の中身を読み書きできます。', remediation: '利用者に見せる必要のないファイル（トークン、キャッシュ、データベース）は Library/Application Support に置くか、共有を無効にしてください。' }));
@@ -182,7 +197,7 @@ export function secretFindings(facts: IpaFacts, options: IpaRuleOptions): Findin
     for (const rule of SECRET_PATTERNS) {
       const matches = [...text.content.matchAll(rule.pattern)].map((match) => match[0]);
       if (!matches.length) continue;
-      out.push(mobileFinding({ id: rule.id, title: rule.title, severity: rule.severity, owasp: 'A02', masvs: MASVS.CRYPTO, location: text.path, evidence: `${matches.length} 件: ${samples(matches.map(mask), options.maxEvidenceSamples)}${text.scope === 'framework' ? '（同梱フレームワーク内）' : ''}`, remediation: rule.remediation, count: matches.length }));
+      out.push(mobileFinding({ id: rule.id, title: rule.title, severity: rule.severity, owasp: 'A02', masvs: MASVS.CRYPTO, location: text.path, evidence: `${matches.length} 件: ${samples(matches.map(mask), options.maxEvidenceSamples)}${text.scope === 'framework' ? '（同梱フレームワーク内）' : ''}`, remediation: rule.remediation, count: matches.length, textParams: { count: matches.length, samples: shownSamples(matches.map(maskNeutral), options.maxEvidenceSamples) } }));
     }
   }
   return out;
@@ -198,12 +213,12 @@ export function endpointFindings(facts: IpaFacts, options: IpaRuleOptions): Find
       return host.includes('.') && !HTTP_IDENTIFIER_HOSTS.test(host);
     });
     if (insecure.length) {
-      out.push(mobileFinding({ id: 'IPA-HTTP-URL', title: '平文 HTTP の URL が含まれています', severity: 'low', owasp: 'A02', masvs: MASVS.NETWORK, location: text.path, evidence: `${insecure.length} 件: ${samples(insecure, options.maxEvidenceSamples)}`, remediation: '接続先を HTTPS に変更してください。ATS の例外で HTTP を許可している場合は、あわせて例外を削除してください。', count: insecure.length }));
+      out.push(mobileFinding({ id: 'IPA-HTTP-URL', title: '平文 HTTP の URL が含まれています', severity: 'low', owasp: 'A02', masvs: MASVS.NETWORK, location: text.path, evidence: `${insecure.length} 件: ${samples(insecure, options.maxEvidenceSamples)}`, remediation: '接続先を HTTPS に変更してください。ATS の例外で HTTP を許可している場合は、あわせて例外を削除してください。', count: insecure.length, textParams: { count: insecure.length, samples: shownSamples(insecure, options.maxEvidenceSamples) } }));
     }
     const hosts = [...text.content.matchAll(ANY_URL)].map((match) => match[1] ?? '');
     const nonProduction = hosts.filter((host) => NON_PRODUCTION_HOST.test(host) || PRIVATE_ADDRESS.test(host));
     if (nonProduction.length) {
-      out.push(mobileFinding({ id: 'IPA-NON-PRODUCTION-HOST', title: '検証環境・社内向けの接続先が含まれています', severity: 'low', owasp: 'A05', masvs: MASVS.CODE, location: text.path, evidence: `${samples(nonProduction, options.maxEvidenceSamples)}`, remediation: '接続先はビルド構成（Debug / Release）ごとに切り替え、配布ビルドに検証環境の URL を含めないでください。検証環境が外部から到達できる場合は、アクセス制限も確認してください。', hosts: [...new Set(nonProduction)] }));
+      out.push(mobileFinding({ id: 'IPA-NON-PRODUCTION-HOST', title: '検証環境・社内向けの接続先が含まれています', severity: 'low', owasp: 'A05', masvs: MASVS.CODE, location: text.path, evidence: `${samples(nonProduction, options.maxEvidenceSamples)}`, remediation: '接続先はビルド構成（Debug / Release）ごとに切り替え、配布ビルドに検証環境の URL を含めないでください。検証環境が外部から到達できる場合は、アクセス制限も確認してください。', hosts: [...new Set(nonProduction)], textParams: { samples: shownSamples(nonProduction, options.maxEvidenceSamples) } }));
     }
   }
   return out;
@@ -215,7 +230,7 @@ export function fileFindings(facts: IpaFacts): Finding[] {
     const matched = facts.files.filter((file) => file.path.startsWith(`${facts.appPath}/`) && rule.pattern.test(file.path));
     if (!matched.length) continue;
     const first = matched[0]?.path ?? facts.appPath;
-    out.push(mobileFinding({ id: rule.id, title: rule.title, severity: rule.severity, owasp: rule.id === 'IPA-FILE-DATABASE' || rule.id === 'IPA-FILE-SOURCE' ? 'A05' : 'A02', masvs: rule.masvs, location: first, evidence: `${matched.length} 件: ${samples(matched.map((file) => file.path.slice(facts.appPath.length + 1)), 5)}`, remediation: rule.remediation, count: matched.length }));
+    out.push(mobileFinding({ id: rule.id, title: rule.title, severity: rule.severity, owasp: rule.id === 'IPA-FILE-DATABASE' || rule.id === 'IPA-FILE-SOURCE' ? 'A05' : 'A02', masvs: rule.masvs, location: first, evidence: `${matched.length} 件: ${samples(matched.map((file) => file.path.slice(facts.appPath.length + 1)), FILE_EVIDENCE_SAMPLES)}`, remediation: rule.remediation, count: matched.length, textParams: { count: matched.length, samples: shownSamples(matched.map((file) => file.path.slice(facts.appPath.length + 1)), FILE_EVIDENCE_SAMPLES) } }));
   }
   return out;
 }

@@ -19,13 +19,21 @@ function record(value: unknown): value is Record<string, unknown> { return Boole
 function paragraph(parent: HTMLElement, text: string): void { const p = document.createElement('p'); p.textContent = text; parent.append(p); }
 type FindingField = 'title' | 'evidence' | 'remediation';
 type Translate = (key: string, values?: Record<string, string | number>) => string;
-/** Built-in SAST rules and passive DAST checks have fixed ids; show their text in the interface language. */
+/** iOS app findings fill their placeholders from the finding's own textParams; any unfilled placeholder keeps the report text. */
+function paramText(key: string, params: unknown, fallback: string, translate: Translate): string {
+  const values: Record<string, string | number> = {};
+  if (record(params)) for (const [name, value] of Object.entries(params)) if (typeof value === 'string' || typeof value === 'number') values[name] = value;
+  const text = translate(key, values);
+  return text === key || /\{\w+\}/.test(text) ? fallback : text;
+}
+/** Built-in SAST rules, passive DAST checks and iOS app rules have fixed ids; show their text in the interface language. */
 export function findingText(item: unknown, field: FindingField, translate: Translate): string {
   if (!record(item)) return '';
   const fallback = typeof item[field] === 'string' ? item[field] : '';
   let key: string | undefined;
   if (typeof item.ruleId === 'string' && item.ruleId.startsWith('SAST-')) key = `sast.${item.ruleId}.${field}`;
   else if (typeof item.id === 'string' && /^DAST-[A-Z-]+$/.test(item.id)) key = `dast.${item.id}.${field}`;
+  else if (typeof item.id === 'string' && /^IPA-[A-Z-]+$/.test(item.id)) return paramText(`ipa.${item.id}.${field}`, item.textParams, fallback, translate);
   if (!key) return fallback;
   const count = typeof item.count === 'number' && Number.isInteger(item.count) && item.count >= 0 ? item.count : undefined;
   if (key.endsWith('.evidence') && /\{count\}/.test(translate(key)) && count === undefined) return fallback;
