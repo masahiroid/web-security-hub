@@ -184,6 +184,7 @@ npm run mobile-scan -- --device "iPhone 17" --app MyApp.app --scenario login.jso
 - コマンドは次の順に処理します。ZAP のルート証明書をシミュレータに信頼させる → ZAP の新しいセッションを開始する → Appium（XCUITest）でアプリを起動する → シナリオの手順を実行する → ZAP の Passive Scan の完了を待つ → レポートを書き出す。手順は `tap`、`fill`、`wait`、`waitForSelector`、`swipe`、`screenshot`、`loop` です。セレクタは WebdriverIO の書式で、たとえば `~loginButton` のように書きます。
 - シミュレータは Mac のネットワーク設定を使います。`--system-proxy` を付けると、実行中だけ Mac の HTTP / HTTPS プロキシを ZAP に向けます。終了後は元の設定に戻し、失敗したときや Ctrl+C で止めたときも戻します。実行中は Mac の他のアプリの通信も ZAP を経由します。macOS が変更を拒否した場合は `sudo` がパスワードを求めます。設定を戻せなかった場合は、手動で戻すコマンドを表示します。`--system-proxy` を付けない場合は、プロキシを自分で設定してください。
 - `--host` を指定すると、指摘を自社のサーバー（サブドメインを含む）に絞ります。`--host` で指定したのに ZAP が通信を観測できなかったホストは報告します。証明書ピンニングで ZAP の証明書が拒否されたか、シナリオがその通信まで進まなかったかのどちらかです。このコマンドはピンニングを回避しません。そうした API は、ピンニングを外した検査用ビルドか `npm run dynamic-scan` で検査してください。
+- `--active --confirm-authorized` を付けると、続けて、アプリが通信した範囲内のサイトに ZAP の Active Scan を実行します。シミュレータには他のサービスの通信も流れるため `--host` の指定が必須です。攻撃的なリクエストを送るので、検証環境で実行してください。
 - `--baseline` と `--fail-on-new-only` は、動的診断と同じく、以前の `--json` レポートとの差分を扱います。
 
 必要なもの：Xcode をインストールした macOS と起動中のシミュレータ、ZAP 用の Docker。既定の経路からネットワークサービスを特定できない場合は、`--network-service` で指定してください。

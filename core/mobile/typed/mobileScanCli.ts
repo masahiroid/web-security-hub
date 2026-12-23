@@ -14,12 +14,12 @@ export const ZAP_SESSION_PREFIX = 'wsh-mobile-';
 
 const OUTPUT_OPTIONS = { '--json': 'json', '--markdown': 'markdown' } as const;
 type OutputKind = (typeof OUTPUT_OPTIONS)[keyof typeof OUTPUT_OPTIONS];
-const FLAGS = ['--system-proxy', '--no-install-ca', '--fail-on-new-only', '--help', '-h'] as const;
+const FLAGS = ['--system-proxy', '--no-install-ca', '--fail-on-new-only', '--active', '--confirm-authorized', '--help', '-h'] as const;
 
 export const USAGE = [
   'Usage: mobile-scan --device <name|udid> (--app <path.app> | --bundle-id <id>) [--scenario <steps.json>]',
   '                   [--host <api.example.com>]... [--zap-url <url>] [--zap-proxy <url>]',
-  '                   [--system-proxy] [--network-service <name>] [--no-install-ca]',
+  '                   [--system-proxy] [--network-service <name>] [--no-install-ca] [--active --confirm-authorized]',
   '                   [--json <file>] [--markdown <file>] [--baseline <report.json>] [--fail-on-new-only]',
   '                   [--fail-on critical|high|medium|low|info|none]',
   '',
@@ -28,6 +28,8 @@ export const USAGE = [
   'and restores the previous setting afterwards, also on failure or Ctrl+C. Without it, set the proxy yourself.',
   '--host limits findings to the app\'s own servers and reports any of them whose traffic ZAP did not see',
   '(certificate pinning or a scenario that did not reach them). Scan only systems you are authorized to test.',
+  '--active (with --confirm-authorized and at least one --host) then runs ZAP active scan rules against the',
+  'in-scope sites the app contacted. It sends attack requests: use a staging environment, not production.',
   `Exit codes: ${EXIT_OK} no findings at or above --fail-on (default ${DEFAULT_FAIL_ON}), ${EXIT_FINDINGS} such findings exist, ${EXIT_ERROR} error.`,
 ].join('\n');
 
@@ -46,6 +48,8 @@ export interface MobileScanArguments {
   baselineFile: string | undefined;
   failOnNewOnly: boolean;
   failOn: FailOn;
+  active: boolean;
+  confirmAuthorized: boolean;
   help: boolean;
 }
 
@@ -70,7 +74,7 @@ export function proxyEndpoint(value: string): ProxyEndpoint {
 export function parseMobileScanArguments(argv: readonly string[]): MobileScanArguments {
   const result: MobileScanArguments = {
     device: '', app: undefined, bundleId: undefined, scenarioFile: undefined, hosts: [], zapUrl: DEFAULT_ZAP_BASE_URL, zapProxy: DEFAULT_ZAP_BASE_URL,
-    systemProxy: false, networkService: undefined, installCertificate: true, outputs: {}, baselineFile: undefined, failOnNewOnly: false, failOn: DEFAULT_FAIL_ON, help: false,
+    systemProxy: false, networkService: undefined, installCertificate: true, outputs: {}, baselineFile: undefined, failOnNewOnly: false, failOn: DEFAULT_FAIL_ON, active: false, confirmAuthorized: false, help: false,
   };
   for (let index = 0; index < argv.length; index += 1) {
     const argument = argv[index] ?? '';
@@ -78,6 +82,8 @@ export function parseMobileScanArguments(argv: readonly string[]): MobileScanArg
       if (argument === '--system-proxy') result.systemProxy = true;
       else if (argument === '--no-install-ca') result.installCertificate = false;
       else if (argument === '--fail-on-new-only') result.failOnNewOnly = true;
+      else if (argument === '--active') result.active = true;
+      else if (argument === '--confirm-authorized') result.confirmAuthorized = true;
       else result.help = true;
       continue;
     }
@@ -107,6 +113,8 @@ export function parseMobileScanArguments(argv: readonly string[]): MobileScanArg
   if (!result.device) throw new UsageError('--device is required');
   if (Boolean(result.app) === Boolean(result.bundleId)) throw new UsageError('Give exactly one of --app or --bundle-id');
   if (result.failOnNewOnly && !result.baselineFile) throw new UsageError('--fail-on-new-only needs --baseline');
+  if (result.active && !result.confirmAuthorized) throw new UsageError('--active sends attack requests; add --confirm-authorized to confirm you are authorized to test these servers');
+  if (result.active && !result.hosts.length) throw new UsageError('--active needs --host: the simulator also carries other services\' traffic');
   return result;
 }
 
@@ -130,6 +138,7 @@ export interface MobileScanReport {
   hostsInScope: readonly string[];
   observedHosts: readonly string[];
   passiveScanComplete: boolean;
+  activeScans: MobileScanResult['activeScans'];
   summary: MobileScanResult['summary'];
   findings: ReportFinding[];
   baseline?: { added: number; resolved: number; unchanged: number } | undefined;
@@ -151,6 +160,7 @@ export function renderMobileMarkdown(report: MobileScanReport, comparison?: Base
     `- ZAP: ${cell(report.zapVersion)}${report.passiveScanComplete ? '' : ' — passive scan did not finish in time; results may be incomplete'}`,
     `- Generated: ${report.generatedAt}`,
     `- Scenario steps: ${report.steps}`,
+    `- Active scan: ${report.activeScans.length ? report.activeScans.map((scan) => `${cell(scan.site)}${scan.completed ? '' : ' (did not finish in time)'}`).join(', ') : 'not run'}`,
     `- Hosts in scope: ${report.hostsInScope.length ? report.hostsInScope.map(cell).join(', ') : 'all'}`,
     `- Hosts observed: ${report.observedHosts.length ? report.observedHosts.map(cell).join(', ') : 'none'}`,
     `- Findings: ${report.findings.length}`, '',
@@ -194,13 +204,14 @@ export function createMobileScanCli(deps: MobileScanCliDeps) {
         proxy: proxyEndpoint(options.zapProxy), useSystemProxy: options.systemProxy, networkService: options.networkService,
         installCertificate: options.installCertificate, hosts: options.hosts,
         sessionName: `${ZAP_SESSION_PREFIX}${now.toISOString().replace(/[-:TZ.]/g, '').slice(0, 14)}`,
+        active: options.active,
       }, { baseUrl: options.zapUrl, apiKey: deps.zapApiKey() });
       const findings = result.findings.map(toReportFinding);
       const comparison = baseline ? compareWithBaseline(findings, baseline) : undefined;
       const report: MobileScanReport = {
         tool: 'web-security-hub mobile-scan', generatedAt: now.toISOString(), device: result.device, app: options.bundleId ?? options.app ?? '',
         zapVersion: result.zapVersion, steps: result.stepCount, hostsInScope: options.hosts, observedHosts: result.observedHosts,
-        passiveScanComplete: result.passiveScanComplete, summary: result.summary, findings,
+        passiveScanComplete: result.passiveScanComplete, activeScans: result.activeScans, summary: result.summary, findings,
         baseline: comparison && { added: comparison.added.length, resolved: comparison.resolved.length, unchanged: comparison.unchanged },
       };
       const writers: Record<OutputKind, () => string> = { json: () => JSON.stringify(report, null, 2) + '\n', markdown: () => renderMobileMarkdown(report, comparison) };

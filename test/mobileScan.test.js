@@ -119,6 +119,8 @@ function fakeDeps({ driverFails = false, pending = [0], alerts = [] } = {}) {
         rootCertificatePem: async () => 'PEM',
         recordsToScan: async () => (pending.length > 1 ? pending.shift() : pending[0]),
         hosts: async () => ['api.example.jp', 'gateway.icloud.com'],
+        sites: async () => ['https://api.example.jp', 'https://gateway.icloud.com', 'https://evil-api.example.jp'],
+        activeScan: async (site) => { events.push(`active:${site}`); return true; },
         alerts: async () => alerts,
       },
       simulator: {
@@ -144,7 +146,7 @@ function fakeDeps({ driverFails = false, pending = [0], alerts = [] } = {}) {
   };
 }
 
-const REQUEST = { device: 'iPhone 18 Pro', bundleId: 'jp.example.app', steps: [], proxy: ZAP, useSystemProxy: true, installCertificate: true, hosts: ['api.example.jp', 'pay.example.jp'], sessionName: 'wsh-mobile-1' };
+const REQUEST = { device: 'iPhone 18 Pro', bundleId: 'jp.example.app', steps: [], proxy: ZAP, useSystemProxy: true, installCertificate: true, hosts: ['api.example.jp', 'pay.example.jp'], sessionName: 'wsh-mobile-1', active: false };
 
 test('scan service: certificate, session, proxy on, app run, proxy restored, scoped findings', async () => {
   const alerts = [
@@ -170,15 +172,26 @@ test('scan service: the proxy is restored when the app run fails, and a slow pas
   assert.ok(!slow.events.includes('proxy:on') && !slow.events.some((event) => event.startsWith('ca:')));
 });
 
+test('scan service: active scan covers only in-scope sites and needs a scope', async () => {
+  const { deps, events } = fakeDeps();
+  const result = await runMobileScan({ ...REQUEST, active: true }, deps);
+  assert.deepEqual(events.filter((event) => event.startsWith('active:')), ['active:https://api.example.jp']);
+  assert.deepEqual(result.activeScans, [{ site: 'https://api.example.jp', completed: true }]);
+  const unscoped = fakeDeps();
+  await assert.rejects(runMobileScan({ ...REQUEST, active: true, hosts: [] }, unscoped.deps), /--host/);
+  assert.deepEqual(unscoped.events, [], 'nothing runs before the scope check');
+});
+
 test('CLI: arguments, scenario files and report', async () => {
   const parsed = parseMobileScanArguments(['--device', 'iPhone 18 Pro', '--bundle-id', 'jp.example.app', '--host', 'api.example.jp', '--host', 'pay.example.jp', '--system-proxy', '--zap-proxy', 'http://127.0.0.1:8091', '--json', 'r.json']);
   assert.equal(parsed.systemProxy, true);
   assert.deepEqual(parsed.hosts, ['api.example.jp', 'pay.example.jp']);
   assert.deepEqual(proxyEndpoint(parsed.zapProxy), { host: '127.0.0.1', port: 8091 });
-  for (const argv of [[], ['--device', 'x'], ['--device', 'x', '--app', 'a.app', '--bundle-id', 'b'], ['--device', 'x', '--app', 'a', '--fail-on-new-only'], ['--device', 'x', '--app', 'a', '--zap-url', 'ftp://h'], ['--device', 'x', '--app', 'a', 'stray']]) {
+  for (const argv of [[], ['--device', 'x'], ['--device', 'x', '--app', 'a.app', '--bundle-id', 'b'], ['--device', 'x', '--app', 'a', '--fail-on-new-only'], ['--device', 'x', '--app', 'a', '--zap-url', 'ftp://h'], ['--device', 'x', '--app', 'a', 'stray'], ['--device', 'x', '--app', 'a', '--host', 'h', '--active'], ['--device', 'x', '--app', 'a', '--active', '--confirm-authorized']]) {
     assert.throws(() => parseMobileScanArguments(argv), UsageError, argv.join(' '));
   }
   assert.deepEqual(scenarioSteps('{"steps":[{"action":"wait","value":100}]}'), [{ action: 'wait', value: 100 }]);
+  assert.equal(parseMobileScanArguments(['--device', 'x', '--app', 'a', '--host', 'h', '--active', '--confirm-authorized']).active, true);
   assert.deepEqual(scenarioSteps('[]'), []);
   assert.throws(() => scenarioSteps('{"x":1}'), /steps/);
 
@@ -200,6 +213,7 @@ test('CLI: arguments, scenario files and report', async () => {
   assert.deepEqual(report.observedHosts, ['api.example.jp', 'gateway.icloud.com']);
   assert.match(written['r.md'], /a\\\|b/);
   assert.match(renderMobileMarkdown(report), /Hosts in scope: api\.example\.jp/);
+  assert.match(renderMobileMarkdown(report), /Active scan: not run/);
   assert.match(out[0], /jp\.example\.app: 2 hosts observed, 1 findings/);
   assert.equal(await cli.run(['--device', 'iPhone 18 Pro', '--bundle-id', 'jp.example.app', '--host', 'api.example.jp', '--fail-on', 'none']), 0);
 });

@@ -42,6 +42,14 @@ export function createZapMobile(client: ZapClient): ZapPort {
     async hosts() {
       return strings((await client.get('/JSON/core/view/hosts/'))['hosts']);
     },
+    async sites() {
+      return strings((await client.get('/JSON/core/view/sites/'))['sites']);
+    },
+    async activeScan(siteUrl, timeoutMs, log) {
+      const scanId = await client.startActiveScan(siteUrl);
+      const { completed } = await client.waitForScan(String(scanId), { timeoutMs, onProgress: log });
+      return completed;
+    },
     async alerts() {
       const data = await client.get('/JSON/core/view/alerts/', { start: '0', count: ZAP_PAGE_SIZE });
       const alerts = data['alerts'];

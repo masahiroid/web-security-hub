@@ -14,6 +14,10 @@ export interface ZapPort {
   /** Records still waiting for the passive scanner. */
   recordsToScan(): Promise<number>;
   hosts(): Promise<string[]>;
+  /** Site roots ZAP recorded, such as "https://api.example.jp". */
+  sites(): Promise<string[]>;
+  /** Start an active scan of one site and wait for it; false when it did not finish in time. */
+  activeScan(siteUrl: string, timeoutMs: number, log: (line: string) => void): Promise<boolean>;
   alerts(): Promise<unknown[]>;
 }
 
@@ -37,11 +41,14 @@ export interface MobileScanSettings {
   /** How long to wait for ZAP's passive scanner queue to drain after the scenario. */
   readonly passiveDrainTimeoutMs: number;
   readonly passiveDrainPollMs: number;
+  /** Longest wait for each site's active scan. */
+  readonly activeScanTimeoutMs: number;
 }
 
 export const DEFAULT_MOBILE_SCAN_SETTINGS: MobileScanSettings = Object.freeze({
   passiveDrainTimeoutMs: 120_000,
   passiveDrainPollMs: 1_000,
+  activeScanTimeoutMs: 20 * 60_000,
 });
 
 export interface MobileScanRequest {
@@ -56,6 +63,8 @@ export interface MobileScanRequest {
   /** Hosts in scope: only their alerts are reported, and each is expected to appear in the traffic. Empty means every host. */
   readonly hosts: readonly string[];
   readonly sessionName: string;
+  /** Run ZAP active scan rules against in-scope sites the app contacted. Requires hosts. */
+  readonly active: boolean;
 }
 
 export interface MobileScanResult {
@@ -64,6 +73,8 @@ export interface MobileScanResult {
   readonly stepCount: number;
   readonly observedHosts: readonly string[];
   readonly passiveScanComplete: boolean;
+  /** Sites actively scanned, with whether each scan finished in time. */
+  readonly activeScans: readonly { site: string; completed: boolean }[];
   readonly proxyRestore: readonly string[];
   readonly summary: SeveritySummary;
   readonly findings: readonly Finding[];
@@ -97,8 +108,12 @@ function withMasvs(items: Finding[]): Finding[] {
   return items.map((item) => ({ ...item, masvs: item.masvs ?? { id: MASVS.NETWORK.id, url: MASVS.NETWORK.url } }));
 }
 
+export class ActiveScanScopeError extends Error {}
+
 export async function runMobileScan(request: MobileScanRequest, deps: MobileScanDeps): Promise<MobileScanResult> {
   const settings = deps.settings ?? DEFAULT_MOBILE_SCAN_SETTINGS;
+  // Simulator traffic includes the system's own services: never attack hosts nobody put in scope.
+  if (request.active && !request.hosts.length) throw new ActiveScanScopeError('Active Scan には --host で対象のサーバーを指定してください');
   const zapVersion = await deps.zap.version();
   deps.log(`ZAP ${zapVersion} に接続しました`);
   const device = await deps.simulator.resolveBooted(request.device);
@@ -132,9 +147,16 @@ export async function runMobileScan(request: MobileScanRequest, deps: MobileScan
   }
   const observedHosts = normaliseHosts(await deps.zap.hosts());
   const scope = normaliseHosts(request.hosts);
+  const activeScans: { site: string; completed: boolean }[] = [];
+  if (request.active) {
+    for (const site of (await deps.zap.sites()).filter((url) => inScope(url, scope))) {
+      deps.log(`Active Scan: ${site}`);
+      activeScans.push({ site, completed: await deps.zap.activeScan(site, settings.activeScanTimeoutMs, deps.log) });
+    }
+  }
   const findings = [
     ...withMasvs(zapAlertsToFindings(await deps.zap.alerts())).filter((item) => inScope(String(item.location ?? ''), scope)),
     ...trafficFindings({ observedHosts, expectedHosts: scope }),
   ];
-  return { device, zapVersion, stepCount, observedHosts, passiveScanComplete: remaining === 0, proxyRestore, summary: summarizeFindings(findings), findings };
+  return { device, zapVersion, stepCount, observedHosts, passiveScanComplete: remaining === 0, activeScans, proxyRestore, summary: summarizeFindings(findings), findings };
 }
