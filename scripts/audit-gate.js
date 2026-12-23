@@ -9,8 +9,14 @@ const { spawnSync } = require('child_process');
  * stops being accepted on `expires`, so it cannot be forgotten.
  */
 // Add entries as { advisory, path, expires: 'YYYY-MM-DD', reason } only when an
-// advisory cannot be removed by an update or override. None are needed today.
-const ACCEPTED = [];
+// advisory cannot be removed by an update or override.
+const DOMUTILS_REASON = 'Fixed only in domutils 4.1, which breaks cheerio 1.2 (cheerio-select 2.1 needs css-select 5 / domutils 3). '
+  + 'Reached through webdriverio -> cheerio, used only by webdriverio getHTML(), which this project does not call. '
+  + 'Remove when cheerio ships a domutils 4 compatible release.';
+const ACCEPTED = [
+  'GHSA-42h4-gpjh-8xhf', 'GHSA-5pwf-qwq7-cwxj', 'GHSA-67qx-9g9r-35qr',
+  'GHSA-f3vc-4w2g-4762', 'GHSA-pvqx-4ghw-x6gp', 'GHSA-qx47-vpjg-465w',
+].map((advisory) => ({ advisory, path: 'node_modules/domutils', expires: '2027-02-03', reason: DOMUTILS_REASON }));
 
 
 /** Returns advisory findings (advisory id + install path) from `npm audit --json` output. */
@@ -38,8 +44,17 @@ function evaluate(report, accepted, today) {
   return { rejected, used };
 }
 
-function main() {
-  const run = spawnSync('npm', ['audit', '--json'], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, shell: process.platform === 'win32' });
+/** `--omit=dev` audits production dependencies only, as `npm audit --omit=dev` does. */
+function auditArguments(argv) {
+  const unknown = argv.filter((argument) => argument !== '--omit=dev');
+  if (unknown.length) throw new Error(`Unknown option: ${unknown.join(' ')}`);
+  return argv.includes('--omit=dev') ? ['audit', '--omit=dev', '--json'] : ['audit', '--json'];
+}
+
+function main(argv = process.argv.slice(2)) {
+  let args;
+  try { args = auditArguments(argv); } catch (error) { console.error(error.message); return 2; }
+  const run = spawnSync('npm', args, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, shell: process.platform === 'win32' });
   let report;
   try { report = JSON.parse(run.stdout); } catch { console.error('Could not read the audit report.'); return 2; }
   if (report.error) { console.error(`Audit failed: ${report.error.summary || report.error.code}`); return 2; }
@@ -50,4 +65,4 @@ function main() {
 }
 
 if (require.main === module) process.exit(main());
-module.exports = { findings, evaluate, ACCEPTED };
+module.exports = { findings, evaluate, auditArguments, ACCEPTED };
