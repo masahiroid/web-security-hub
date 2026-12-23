@@ -147,6 +147,30 @@ npm run dynamic-scan -- https://staging.example.com/ --zap-url http://127.0.0.1:
 
 終了コード：0 は `--fail-on` 以上の指摘なし、1 はあり、2 はエラー。指摘は確認の手がかりであり、指摘がなくても安全の証明にはなりません。
 
+## iOS アプリの検査（IPA）
+
+配布前の iOS ビルドを検査します。`.ipa` ファイルは手元のコンピューターで読み取るだけで、どこにも送信しません。アプリのソースコードは不要です。
+
+```bash
+npm run ipa-scan -- MyApp.ipa --markdown ipa.md --sarif ipa.sarif --fail-on high
+```
+
+次の項目を検査し、指摘ごとに OWASP MASVS の分類と具体的な修正方法を示します。
+
+- App Transport Security の例外（`NSAllowsArbitraryLoads`、平文 HTTP や TLS 1.0/1.1 を許可したドメイン）
+- デバッグ可能なビルド（`get-task-allow`）と開発用のプッシュ通知環境
+- バイナリの保護（PIE、スタック上の実行、スタック保護）
+- アプリや同梱フレームワークに埋め込まれた資格情報（秘密鍵、AWS、Stripe、Slack、GitHub、制限のない Google API キー。レポートでは値を伏せます）
+- 平文 HTTP の URL、検証環境や社内ネットワークの接続先、カスタム URL スキーム、Documents フォルダの共有
+- 同梱された鍵ファイル、`.env`、Git の管理データ、ソースファイル、データベース
+
+| オプション | 用途 |
+|---|---|
+| `--json`、`--markdown`、`--html`、`--sarif` | レポートを書き出す |
+| `--fail-on` | この重大度以上の指摘があれば終了コード 1 にする（`critical`、`high`（既定）、`medium`、`low`、`info`、`none`） |
+
+Ad Hoc または Development 署名のビルドを使ってください。App Store 版の実行ファイルは暗号化されているため、中の文字列は検査できません（レポートにその旨を表示します）。Xcode のアーカイブ内の `.app` は開発用に署名されているため `get-task-allow` が指摘されます。配布用に書き出してから検査してください。4 GB を超える ZIP64 形式には対応していません。この検査はアプリの中身を調べるもので、サーバーの応答は調べません。API は動的診断で確認してください。
+
 ## 検証機能
 
 いずれも、内蔵サンプルまたは明示的に許可したローカル対象に対して実行し、結果は非公開のJSONとHTMLとしてこの端末に保存します。日英の画像付きガイドがあります。

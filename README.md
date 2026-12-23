@@ -147,6 +147,30 @@ npm run dynamic-scan -- https://staging.example.com/ --zap-url http://127.0.0.1:
 
 Exit codes: 0 no findings at or above `--fail-on`, 1 such findings exist, 2 error. Findings are leads for review; a run with no findings does not prove the site is safe.
 
+## iOS app inspection (IPA)
+
+Check an iOS build before you distribute it. The command reads the `.ipa` file on your computer; nothing is uploaded, and the app's source code is not needed.
+
+```bash
+npm run ipa-scan -- MyApp.ipa --markdown ipa.md --sarif ipa.sarif --fail-on high
+```
+
+It reports, with an OWASP MASVS group and a concrete fix for each finding:
+
+- App Transport Security exceptions (`NSAllowsArbitraryLoads`, plain-HTTP or TLS 1.0/1.1 exception domains)
+- Debuggable builds (`get-task-allow`) and the development push environment
+- Binary hardening (PIE, executable stack, stack protection)
+- Credentials embedded in the app or its frameworks (private keys, AWS, Stripe, Slack, GitHub and unrestricted Google API keys; values are masked in reports)
+- Plain-HTTP URLs, staging or private-network endpoints, custom URL schemes and shared Documents folders
+- Bundled key material, `.env` files, Git data, source files and databases
+
+| Option | Purpose |
+|---|---|
+| `--json`, `--markdown`, `--html`, `--sarif` | Write reports |
+| `--fail-on` | Exit with 1 when findings at or above this severity exist (`critical`, `high` (default), `medium`, `low`, `info`, `none`) |
+
+Use an Ad Hoc or Development build. App Store binaries are encrypted, so text inside them cannot be checked; the report says so. An `.app` from an Xcode archive is signed for development and therefore reports `get-task-allow`; export it for distribution first. ZIP64 archives (larger than 4 GB) are not supported. The command checks what is inside the app, not how its servers respond; use the dynamic scan for the API.
+
 ## Verification workspaces
 
 Each workspace runs against a built-in sample or an explicitly authorized local target, keeps results as private JSON and HTML on your machine, and has an illustrated guide in English and Japanese.
