@@ -171,6 +171,23 @@ npm run ipa-scan -- MyApp.ipa --markdown ipa.md --sarif ipa.sarif --fail-on high
 
 Ad Hoc または Development 署名のビルドを使ってください。App Store 版の実行ファイルは暗号化されているため、中の文字列は検査できません（レポートにその旨を表示します）。Xcode のアーカイブ内の `.app` は開発用に署名されているため `get-task-allow` が指摘されます。配布用に書き出してから検査してください。4 GB を超える ZIP64 形式には対応していません。この検査はアプリの中身を調べるもので、サーバーの応答は調べません。API は動的診断で確認してください。
 
+## iOS アプリの動的診断（シミュレータと ZAP）
+
+起動中の iOS シミュレータでアプリを動かし、アプリとサーバーの間の通信を ZAP で記録して Passive Scan にかけます。対象は、開発チームから受け取ったシミュレータ用ビルド（`.app`）か、シミュレータにインストール済みのアプリです。許可を得たシステムだけを検査してください。
+
+```bash
+docker compose -f docker-compose.zap.yml up -d
+npm run mobile-scan -- --device "iPhone 17" --app MyApp.app --scenario login.json \
+  --host api.example.com --system-proxy --json mobile.json --markdown mobile.md
+```
+
+- コマンドは次の順に処理します。ZAP のルート証明書をシミュレータに信頼させる → ZAP の新しいセッションを開始する → Appium（XCUITest）でアプリを起動する → シナリオの手順を実行する → ZAP の Passive Scan の完了を待つ → レポートを書き出す。手順は `tap`、`fill`、`wait`、`waitForSelector`、`swipe`、`screenshot`、`loop` です。セレクタは WebdriverIO の書式で、たとえば `~loginButton` のように書きます。
+- シミュレータは Mac のネットワーク設定を使います。`--system-proxy` を付けると、実行中だけ Mac の HTTP / HTTPS プロキシを ZAP に向けます。終了後は元の設定に戻し、失敗したときや Ctrl+C で止めたときも戻します。実行中は Mac の他のアプリの通信も ZAP を経由します。macOS が変更を拒否した場合は `sudo` がパスワードを求めます。設定を戻せなかった場合は、手動で戻すコマンドを表示します。`--system-proxy` を付けない場合は、プロキシを自分で設定してください。
+- `--host` を指定すると、指摘を自社のサーバー（サブドメインを含む）に絞ります。`--host` で指定したのに ZAP が通信を観測できなかったホストは報告します。証明書ピンニングで ZAP の証明書が拒否されたか、シナリオがその通信まで進まなかったかのどちらかです。このコマンドはピンニングを回避しません。そうした API は、ピンニングを外した検査用ビルドか `npm run dynamic-scan` で検査してください。
+- `--baseline` と `--fail-on-new-only` は、動的診断と同じく、以前の `--json` レポートとの差分を扱います。
+
+必要なもの：Xcode をインストールした macOS と起動中のシミュレータ、ZAP 用の Docker。既定の経路からネットワークサービスを特定できない場合は、`--network-service` で指定してください。
+
 ## 検証機能
 
 いずれも、内蔵サンプルまたは明示的に許可したローカル対象に対して実行し、結果は非公開のJSONとHTMLとしてこの端末に保存します。日英の画像付きガイドがあります。

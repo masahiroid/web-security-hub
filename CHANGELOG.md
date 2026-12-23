@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- New `npm run mobile-scan` command: run an iOS app on a booted Simulator with Appium while ZAP records and passively scans its traffic. It trusts ZAP's certificate in the simulator, can point the Mac's proxy at ZAP for the run and restore it afterwards (`--system-proxy`), limits findings to your servers (`--host`) and reports servers whose traffic could not be seen, for example because of certificate pinning. Reports are JSON or Markdown, with baseline comparison and an exit code for CI.
+- `docker-compose.zap.yml` now starts ZAP on port 8090 inside the container as well. Before, ZAP forwarded API calls made through the published port instead of answering them.
 - New `npm run ipa-scan` command: inspect an iOS app archive (`.ipa`) without its source code. It checks App Transport Security, debuggable builds, binary hardening, embedded credentials, plain-HTTP and staging endpoints, URL schemes and bundled files, gives an OWASP MASVS group and a fix for each finding, writes JSON, Markdown, HTML or SARIF, and sets the exit code for CI. The archive is read locally and is not uploaded.
 
 ## 6.5.0

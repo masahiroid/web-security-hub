@@ -1,8 +1,15 @@
 services:
   zap:
     image: ghcr.io/zaproxy/zaproxy:stable
-    command: zap.sh -daemon -host 0.0.0.0 -port 8080 -config api.disablekey=true
+    # ZAP listens on the same port inside the container as on the host: it treats a request
+    # for any other port as one to forward, so a 8090->8080 mapping would break the API.
+    command: >-
+      zap.sh -daemon -host 0.0.0.0 -port 8090
+      -config api.disablekey=true
+      -config api.addrs.addr.name=.*
+      -config api.addrs.addr.regex=true
     ports:
-      - "127.0.0.1:8090:8080"
-    # API key is disabled only because this port is bound to localhost.
-    # For a shared host, bind to a private network and configure api.key instead.
+      - "127.0.0.1:8090:8090"
+    # The API key is disabled and the API accepts the Docker bridge address only because this
+    # port is bound to the host's loopback. For a shared host, bind to a private network and
+    # configure api.key and api.addrs instead.
