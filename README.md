@@ -191,6 +191,8 @@ npm run mobile-scan -- --device "iPhone 17" --app MyApp.app --scenario login.jso
 
 Requirements: macOS with Xcode and a booted simulator, Docker for ZAP. `--network-service` chooses the network service when the default route cannot be matched to one.
 
+For CI, [docs/examples/ios-app-scan.yml](docs/examples/ios-app-scan.yml) is a GitHub Actions workflow with both checks: the IPA inspection on any runner with SARIF upload, and the simulator scan on a macOS runner. GitHub's macOS runners have no Docker, so the example installs ZAP with Homebrew; the runner lets `--system-proxy` change the network settings without a password.
+
 ## Verification workspaces
 
 Each workspace runs against a built-in sample or an explicitly authorized local target, keeps results as private JSON and HTML on your machine, and has an illustrated guide in English and Japanese.

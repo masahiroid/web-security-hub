@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- New example GitHub Actions workflow, `docs/examples/ios-app-scan.yml`: inspect the IPA with SARIF upload, and scan the app on a macOS runner with ZAP installed by Homebrew.
 - New **iOS App (IPA)** tab in the desktop app: inspect an `.ipa` file by its path, read the findings in Japanese, English or French with their MASVS group, and download the saved HTML, Markdown, JSON and SARIF reports.
 - New `npm run mobile-scan` command: run an iOS app on a booted Simulator with Appium while ZAP records and passively scans its traffic. It trusts ZAP's certificate in the simulator, can point the Mac's proxy at ZAP for the run and restore it afterwards (`--system-proxy`), limits findings to your servers (`--host`) and reports servers whose traffic could not be seen, for example because of certificate pinning. `--active --confirm-authorized` adds a ZAP active scan of those servers. Reports are JSON or Markdown, with baseline comparison and an exit code for CI.
 - `docker-compose.zap.yml` now starts ZAP on port 8090 inside the container as well. Before, ZAP forwarded API calls made through the published port instead of answering them.
