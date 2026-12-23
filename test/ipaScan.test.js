@@ -138,6 +138,8 @@ test('plist: binary and XML property lists decode to the same shapes', () => {
   assert.equal(xml.c, false);
   assert.deepEqual([...xml.d], [0, 1]);
   assert.throws(() => parsePlist(Buffer.from('<plist><dict><key>a</key><unknown/></dict></plist>'), 64), PlistError);
+  assert.equal(parsePlist(Buffer.from('<?xml version="1.0"?><!-- <dict> --><plist><!-- a -- b --><string>ok</string></plist>'), 64), 'ok');
+  for (const broken of ['<plist><string>x</string', '<plist><!-- open', '<plist><?pi']) assert.throws(() => parsePlist(Buffer.from(broken), 64), PlistError, broken);
   assert.throws(() => parsePlist(Buffer.from(`<plist>${'<array>'.repeat(5)}${'</array>'.repeat(5)}</plist>`), 3), PlistError);
   const embedded = extractEmbeddedXmlPlist(Buffer.concat([Buffer.from([1, 2, 3]), xmlPlist('<key>k</key><true/>'), Buffer.from([4])]));
   assert.equal(parsePlist(embedded, 64).k, true);

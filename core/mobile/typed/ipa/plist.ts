@@ -43,15 +43,33 @@ function decodeEntities(text: string): string {
   });
 }
 
+/** Markup that carries no plist data: processing instructions, comments and the DOCTYPE, with their terminators. */
+const SKIPPED_MARKUP: readonly (readonly [start: string, end: string])[] = [['<?', '?>'], ['<!--', '-->'], ['<!', '>']];
+const ELEMENT_TAG = /^<(\/?)([A-Za-z]+)[^>]*?(\/?)>$/;
+
+/** Scan left to right so skipped markup is consumed whole, never partially removed. */
 function tokenizeXml(source: string): XmlToken[] {
-  const body = source.replace(/<\?[\s\S]*?\?>/g, '').replace(/<!--[\s\S]*?-->/g, '').replace(/<!DOCTYPE[\s\S]*?>/gi, '');
   const tokens: XmlToken[] = [];
-  const pattern = /<(\/?)([A-Za-z]+)[^>]*?(\/?)>|([^<]+)/g;
-  for (const match of body.matchAll(pattern)) {
-    const [, slash, name, selfClosing, text] = match;
-    if (text !== undefined) { tokens.push({ kind: 'text', value: decodeEntities(text) }); continue; }
-    const tag = name ?? '';
-    tokens.push({ kind: slash ? 'close' : selfClosing ? 'empty' : 'open', value: tag });
+  let position = 0;
+  while (position < source.length) {
+    const open = source.indexOf('<', position);
+    const textEnd = open < 0 ? source.length : open;
+    if (textEnd > position) tokens.push({ kind: 'text', value: decodeEntities(source.slice(position, textEnd)) });
+    if (open < 0) break;
+    const skipped = SKIPPED_MARKUP.find(([start]) => source.startsWith(start, open));
+    if (skipped) {
+      const close = source.indexOf(skipped[1], open + skipped[0].length);
+      if (close < 0) throw new PlistError('unterminated XML markup');
+      position = close + skipped[1].length;
+      continue;
+    }
+    const close = source.indexOf('>', open);
+    if (close < 0) throw new PlistError('unterminated XML tag');
+    const match = ELEMENT_TAG.exec(source.slice(open, close + 1));
+    if (!match) throw new PlistError('invalid XML tag');
+    const [, slash, name, selfClosing] = match;
+    tokens.push({ kind: slash ? 'close' : selfClosing ? 'empty' : 'open', value: name ?? '' });
+    position = close + 1;
   }
   return tokens;
 }
