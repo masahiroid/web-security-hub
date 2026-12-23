@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- New `npm run ipa-scan` command: inspect an iOS app archive (`.ipa`) without its source code. It checks App Transport Security, debuggable builds, binary hardening, embedded credentials, plain-HTTP and staging endpoints, URL schemes and bundled files, gives an OWASP MASVS group and a fix for each finding, writes JSON, Markdown, HTML or SARIF, and sets the exit code for CI. The archive is read locally and is not uploaded.
 - Fixed: the ZAP active scan of the dynamic assessment (interface and `npm run dynamic-scan --active`) sent no test requests, because it asked ZAP to scan only an in-scope context that was never defined. It now scans the target URL and the pages below it. Reports also show how many requests the active scan sent (`zap.requestsSent`).
 
 ## 6.5.0
