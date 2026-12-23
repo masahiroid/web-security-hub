@@ -191,6 +191,8 @@ npm run mobile-scan -- --device "iPhone 17" --app MyApp.app --scenario login.jso
 
 必要なもの：Xcode をインストールした macOS と起動中のシミュレータ、ZAP 用の Docker。既定の経路からネットワークサービスを特定できない場合は、`--network-service` で指定してください。
 
+CI 向けには [docs/examples/ios-app-scan.yml](docs/examples/ios-app-scan.yml) に GitHub Actions の例があります。IPA 検査（どのランナーでも可、SARIF をアップロード）と、macOS ランナーでのシミュレータ診断の両方を含みます。GitHub の macOS ランナーには Docker がないため、ZAP は Homebrew で入れます。ランナー上では `--system-proxy` がパスワードなしでネットワーク設定を変更できます。
+
 ## 検証機能
 
 いずれも、内蔵サンプルまたは明示的に許可したローカル対象に対して実行し、結果は非公開のJSONとHTMLとしてこの端末に保存します。日英の画像付きガイドがあります。

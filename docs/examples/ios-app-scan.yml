@@ -1,0 +1,92 @@
+# Example GitHub Actions workflow: check an iOS app on every build.
+# Copy it to .github/workflows/ in your app repository and adjust the paths marked "your".
+# Scan only apps and servers you own or are authorized to test.
+name: iOS app security
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  ipa:
+    # Reads the .ipa file only; any runner works.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: antennefrance/web-security-hub
+          path: web-security-hub
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Prepare Web Security Hub
+        working-directory: web-security-hub
+        run: npm ci --ignore-scripts && npm run build:verifier
+      # your: produce or download the Ad Hoc / Development signed IPA here, for example with xcodebuild -exportArchive.
+      - name: Inspect the IPA
+        working-directory: web-security-hub
+        run: npm run ipa-scan -- "$GITHUB_WORKSPACE/build/MyApp.ipa" --sarif "$GITHUB_WORKSPACE/ipa.sarif" --markdown "$GITHUB_WORKSPACE/ipa.md" --fail-on high
+      - name: Job summary
+        if: always()
+        run: cat ipa.md >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: github/codeql-action/upload-sarif@v4
+        if: always()
+        with:
+          sarif_file: ipa.sarif
+          category: ipa-scan
+
+  simulator:
+    # The simulator needs macOS. GitHub's macOS runners have no Docker, so ZAP is installed with Homebrew.
+    runs-on: macos-15
+    timeout-minutes: 60
+    env:
+      ZAP_PORT: '8090'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: antennefrance/web-security-hub
+          path: web-security-hub
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Prepare Web Security Hub
+        working-directory: web-security-hub
+        run: npm ci && npm run build:verifier
+      - name: Start ZAP
+        run: |
+          brew install --cask zap
+          "/Applications/ZAP.app/Contents/Java/zap.sh" -daemon -host 127.0.0.1 -port "$ZAP_PORT" -config api.disablekey=true > zap.log 2>&1 &
+          for attempt in $(seq 1 90); do curl -fs "http://127.0.0.1:$ZAP_PORT/JSON/core/view/version/" && exit 0; sleep 2; done
+          cat zap.log; exit 1
+      - name: Boot a simulator
+        run: |
+          DEVICE=$(xcrun simctl list devices available -j | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const all=Object.entries(JSON.parse(s).devices).filter(([r])=>r.includes("iOS")).flatMap(([,d])=>d);const phone=all.reverse().find(d=>d.name.startsWith("iPhone"));console.log(phone.name)})')
+          echo "DEVICE=$DEVICE" >> "$GITHUB_ENV"
+          xcrun simctl boot "$DEVICE"
+          xcrun simctl bootstatus "$DEVICE"
+      # your: build the simulator .app, for example
+      # xcodebuild -scheme MyApp -sdk iphonesimulator -configuration Debug -derivedDataPath build
+      - name: Scan the app's traffic
+        working-directory: web-security-hub
+        run: |
+          npm run mobile-scan -- --device "$DEVICE" --app "$GITHUB_WORKSPACE/build/Build/Products/Debug-iphonesimulator/MyApp.app" \
+            --scenario "$GITHUB_WORKSPACE/security/login.json" --host api-staging.example.com \
+            --zap-url "http://127.0.0.1:$ZAP_PORT" --zap-proxy "http://127.0.0.1:$ZAP_PORT" --system-proxy \
+            --json "$GITHUB_WORKSPACE/mobile.json" --markdown "$GITHUB_WORKSPACE/mobile.md" --fail-on high
+      - name: Job summary
+        if: always()
+        run: cat mobile.md >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: ios-app-security
+          path: |
+            mobile.json
+            mobile.md
