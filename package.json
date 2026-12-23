@@ -76,7 +76,7 @@
     "eslint": "10.17.0",
     "eslint-plugin-security": "4.2.1",
     "globals": "17.15.0",
-    "typescript": "7.0.2"
+    "typescript": "7.1.2"
   },
   "overrides": {
     "shell-quote": "1.12.0",
